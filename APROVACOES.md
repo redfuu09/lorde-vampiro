@@ -50,8 +50,29 @@ Veredito do Davi: **"Nuuusaaa que incrivel"**. Padrão que ele fixou: as magias 
 - Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
 - No jogo: gesto = clip GeckoLib em loop; sangue = partículas por código próprio sobre o sistema vanilla, nesta direção de arte.
 
+## 2026-12-20 — Magia Explosão de Sangue v001 ✅ aprovada
+
+Veredito do Davi: **"Cacetada que coisa boa e isso mesmo que estava imaginando"**.
+
+- **Prévia:** GIF em loop ~4s (64 frames) fundo escuro, `previa-explosao-sangue-v001.gif`, SHA256 `f50d51ec95b60328ca4d50e49d2c0498e37fed5569f61685985716f90ad46c77`, em `magias/` local e no PC (`C:\Users\redfu\Lorde Vampiro\magias\`), com 5 frames-chave (conjurando, voo, impacto, expansão, sugando de volta).
+- **Animação:** clip `explosao_sangue` em arquivo separado (`lorde-vampiro-anim-explosao-sangue-v001.bbmodel`, SHA256 `ecec1ca99d3565e8b345e6e28c7a173412727024795f87d69dfcde87808006e0`), once de 2,4s, 16 ossos (conjurar → arremessar → acompanhar → sugar de volta), keyframes de partícula/som marcados (`blood_orb_conjure`, `blood_orb_throw`, `blood_explosion`, `blood_lifesteal_stream`). Modelo final intocado.
+
+### Como a magia é (design fechado)
+
+- **Conjuração e arremesso:** esfera de sangue líquido cresce girando na mão, com gotas orbitando/subindo e pingos caindo; gesto de jogar e a esfera voa em arco com rastro de gotas caindo atrás.
+- **Impacto e expansão:** bate no inimigo causando dano direto e expande numa massa/onda de sangue escuro que causa dano em área em quem estiver em volta — feridas com respingo e escorrimento, respingos radiais com gravidade, poça no chão e empurrão nos atingidos.
+- **Roubo de vida:** filetes de sangue sugando dos inimigos atingidos de volta pra mão do Lorde, orbe acumulando na mão, atingidos tremendo e inclinando pro Lorde. Fecha o ciclo.
+- **Direção de arte:** a mesma aprovada na Sugar Sangue v002 — sangue escuro profundo, brilho só de reflexo molhado/viscoso, gotas com gravidade, nada de neon/energia.
+
+### Regras de jogo já decididas (implementação depois)
+
+- Dano direto no inimigo atingido pelo projétil + dano em área na expansão + roubo de vida dos atingidos de volta pro Lorde.
+- Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+- No jogo: gesto = clip GeckoLib; esfera = entidade/projétil com rastro de partículas; expansão e filetes = partículas por código próprio sobre o sistema vanilla, nesta direção de arte.
+- **A fechar com o Davi antes de programar:** custo de sangue, cooldown, raio da expansão e números de dano/roubo de vida.
+
 ## Próximos passos (na ordem do Davi)
 
-1. Próxima magia ou animação, uma de cada vez, no mesmo padrão de impacto — candidatas: esfera de sangue que explode e puxa o sangue em volta; transformação com rugido.
+1. Próxima magia ou animação, uma de cada vez, no mesmo padrão de impacto — candidata: transformação com rugido.
 2. Animações do modelo.
 3. Programação por último (aí entram camada emissiva dos olhos, partículas de sangue e regras de jogo).
