@@ -71,6 +71,28 @@ Veredito do Davi: **"Cacetada que coisa boa e isso mesmo que estava imaginando"*
 - No jogo: gesto = clip GeckoLib; esfera = entidade/projétil com rastro de partículas; expansão e filetes = partículas por código próprio sobre o sistema vanilla, nesta direção de arte.
 - **A fechar com o Davi antes de programar:** custo de sangue, cooldown, raio da expansão e números de dano/roubo de vida.
 
+## 2026-12-20 — Magia Espinho de Sangue v001 ✅ aprovada
+
+Veredito do Davi: **"Caralho top"**.
+
+- **Prévia:** GIF em loop ~4s (64 frames) fundo escuro, `previa-espinho-sangue-v001.gif`, SHA256 `a9604764252a02efab03672f21d6f9723080b4ad0590f1403fe0cae7f14eefe0`, em `magias/` local e no PC (`C:\Users\redfu\Lorde Vampiro\magias\`), com 5 frames-chave (conjurando, solidificando, avançando, perfurando, dissolvendo).
+- **Animação:** clip `espinho_sangue` em arquivo separado (`lorde-vampiro-anim-espinho-sangue-v001.bbmodel`, SHA256 `ed396a1d8b3aa58096d6a3b2a5cc9f5d512b01cf04f8952145ac819878c5a50a`), once de 2,4s, 16 ossos (conjurar → empurrar/solidificar → perfurar → dissolver), keyframes de partícula/som marcados (`blood_spike_conjure`, `blood_spike_solidify`, `blood_spike_pierce`, `blood_spike_dissolve`). Modelo final intocado.
+
+### Como a magia é (design fechado)
+
+- **Conjuração:** sangue líquido se junta girando na mão do Lorde, gotas subindo e pingando.
+- **Solidificação:** o Lorde empurra a mão pra frente e o sangue solidifica no ar em espinhos longos e afiados de sangue cristalizado — vermelho escuro, pontas mais claras/translúcidas, brilho molhado nas arestas, rachaduras internas, gotas se soltando na formação.
+- **Avanço e perfuração:** espinhos avançam em leque pra frente e atravessam os inimigos à frente, com ferida, respingo e escorrimento, empurrão e tremor nos atingidos, poça pingando no chão.
+- **Dissolução:** espinhos racham, encurtam e dissolvem de volta em sangue líquido pingando, fechando o ciclo.
+- **Direção de arte:** a mesma aprovada na Sugar Sangue v002 e na Explosão de Sangue v001 — sangue escuro profundo, brilho só de reflexo molhado/viscoso, gotas com gravidade, nada de neon/energia.
+
+### Regras de jogo já decididas (implementação depois)
+
+- Dano perfurante em linha/leque à frente: espinhos de sangue solidificado avançam na direção do olhar e perfuram os inimigos atingidos, com empurrão.
+- Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+- No jogo: gesto = clip GeckoLib; espinhos = entidade/modelo cristalizado ou partículas sólidas por código próprio sobre o sistema vanilla, nesta direção de arte; dissolução em gotas ao fim.
+- **A fechar com o Davi antes de programar:** custo de sangue, cooldown, alcance, abertura do leque e números de dano.
+
 ## Próximos passos (na ordem do Davi)
 
 1. Próxima magia ou animação, uma de cada vez, no mesmo padrão de impacto — candidata: transformação com rugido.
