@@ -3,7 +3,7 @@
 Mod de Minecraft (Fabric) de vampiro inspirado em Skyrim — progressão longa até virar Lorde, magias de sangue e necromancia.
 
 > Feito por Davi Santos ([@redfuu09](https://github.com/redfuu09)), criador do canal [IA na Prática](https://www.youtube.com/@redfuu09), com Muse AI.
-> Estado atual: **plano e design** (2026-12-20). Ainda não há código nem jar — as decisões abaixo foram fechadas antes da primeira versão beta.
+> Estado atual: **plano, design e primeiras aprovações** (2026-12-20). Ainda não há código nem jar — as decisões abaixo foram fechadas antes da primeira versão beta.
 
 ## Estado e aprovações
 
@@ -14,6 +14,7 @@ Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVAC
 - ✅ **Magia Explosão de Sangue v001** — aprovada em 2026-12-20: esfera de sangue arremessada que causa dano direto no impacto, expande com dano em área e suga a vida dos atingidos de volta pro Lorde.
 - ✅ **Magia Espinho de Sangue v001** — aprovada em 2026-12-20: sangue solidifica em espinhos cristalizados que avançam em leque pra frente, perfuram os inimigos e dissolvem em sangue líquido pingando.
 - ✅ **Magia Nuvem de Morcegos v002 (espiral)** — aprovada em 2026-12-20: enxame de 36 morcegos em espiral girando ao redor do Lorde, dando dano nos inimigos próximos e sugando a vida de volta pra ele.
+- ✅ **Armas de Sangue (pixel art v006 + animação fluido v001)** — aprovadas em 2026-12-20: espada, paxel, maça e arco de sangue com silhuetas agressivas triangulares e sangue fluido animado escorrendo e pingando em loop.
 
 Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
 

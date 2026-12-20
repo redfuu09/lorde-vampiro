@@ -114,6 +114,26 @@ Veredito do Davi: **"Exatamente"** — era a espiral que ele imaginou.
 - No jogo: gesto = clip GeckoLib em loop; morcegos = entidades/partículas próprias em hélice orbitando o jogador e mergulhando nos alvos; filetes = partículas por código próprio sobre o sistema vanilla, nesta direção de arte.
 - **A fechar com o Davi antes de programar:** custo de sangue por segundo (ou custo fixo + duração), cooldown, raio/altura da espiral, quantidade de morcegos e números de dano/suga.
 
+## 2026-12-20 — Armas de Sangue (pixel art v006 + animação fluido v001) ✅ aprovadas
+
+Vereditos do Davi: **"Agora ficou top"** (conjunto pixel art) e **"Incrivel ta de parabens"** (animação de sangue fluido).
+
+- **Pixel art:** espada, paxel, maça e arco de sangue em sprites 32×32, grade `grade-armas-sangue-v006.png` SHA256 `b52911cdab9a4ef377c185132e3372066622eddbe5b7cc9c6f7adf5a8ec92de1`, em `magias/pixel-art-armas-v006/` local e no PC.
+- **Animação fluido:** grade animada das 4 `grade-armas-sangue-fluido-v001.gif` SHA256 `dab41b3dfb8267009fc2e066ddcc5b2e7c8d78d671ed562ab8ffd0d27dbb2bd4` e espada em destaque `espada-sangue-fluido-v001.gif` SHA256 `d2b1547998626b1ba07326ad4e4ac7323e9e8055cbe72a48e76cda4f89495397`, em `magias/pixel-art-armas-anim-v001/`, com tiras de textura 32×1024 por arma prontas pra item animado.
+
+### Como as armas são (design fechado)
+
+- **Silhuetas agressivas triangulares, que dão medo:** espada serrilhada farpada com guarda em garra, maça estrela de espinhos, arco farpado com flecha farpada — pedido dele: mais triângulos, assustador.
+- **Paxel na referência dele:** bico de picareta curvo longo à esquerda, pá no topo da cabeça, machado largo dentado à direita, enxada em L no pomo — picareta + machado + pá + enxada legíveis de cara.
+- **Sangue fluido animado:** sangue escorrendo pelas lâminas, veias pulsando, brilho molhado varrendo, gotas formando, alongando e pingando em loop suave, estilo textura animada das armas vivas do Simbionte.
+- **Direção de arte:** sangue escuro cristalizado, dourado discreto combinando com a armadura, nada de neon.
+
+### Regras de jogo (implementação depois)
+
+- Armas do Lorde igual ao conceito das armas vivas do Simbionte: forma reconhecível, material vivo.
+- **A fechar com o Davi antes de programar:** dano de cada arma, custo de sangue pra conjurar/manter e por golpe/tiro, estágio que libera cada uma, durabilidade.
+- Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+
 ## Próximos passos (na ordem do Davi)
 
 1. Próxima magia ou animação, uma de cada vez, no mesmo padrão de impacto — candidata: transformação com rugido.
