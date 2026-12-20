@@ -11,6 +11,7 @@ Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVAC
 
 - ✅ **Modelo 3D final do Lorde (v013)** — aprovado em 2026-12-20: rosto enfurecido, nariz tipo Voldemort, musculatura detalhada, asas encolhidas atrás das costas, proporção humana e olhos vermelhos brilhando no escuro.
 - ✅ **Magia Sugar Sangue v002** — aprovada em 2026-12-20: gesto de puxar com sangue escuro, molhado e pingando, fluindo do alvo pra mão.
+- ✅ **Magia Explosão de Sangue v001** — aprovada em 2026-12-20: esfera de sangue arremessada que causa dano direto no impacto, expande com dano em área e suga a vida dos atingidos de volta pro Lorde.
 
 Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
 
