@@ -93,6 +93,27 @@ Veredito do Davi: **"Caralho top"**.
 - No jogo: gesto = clip GeckoLib; espinhos = entidade/modelo cristalizado ou partículas sólidas por código próprio sobre o sistema vanilla, nesta direção de arte; dissolução em gotas ao fim.
 - **A fechar com o Davi antes de programar:** custo de sangue, cooldown, alcance, abertura do leque e números de dano.
 
+## 2026-12-20 — Magia Nuvem de Morcegos v002 (espiral) ✅ aprovada
+
+Veredito do Davi: **"Exatamente"** — era a espiral que ele imaginou.
+
+- **Prévia:** GIF em loop ~4s (64 frames) fundo escuro, `previa-nuvem-morcego-v002.gif`, SHA256 `19da28ed8aefaa2b65f3f5b66ac1bfe3cae2feb3db3120866e1034eae425df81`, em `magias/` local e no PC (`C:\Users\redfu\Lorde Vampiro\magias\`), com frames-chave (espiral de frente, espiral de cima, atingindo, sugando) e antes/depois v001×v002.
+- **Animação:** clip `nuvem_morcego` em arquivo separado (`lorde-vampiro-anim-nuvem-morcego-v002.bbmodel`, SHA256 `9fb35e9aa2546717f7e5e1aaf95b4a894b6931b58cd12b7eab85a1bf430d231a`), loop de 3,0s, 16 ossos, keyframes de partícula/som marcados (`bat_swarm_summon`, `bat_swarm_orbit`, `bat_swarm_bite`, `bat_swarm_drain`). Modelo final intocado.
+
+### Como a magia é (design fechado)
+
+- **Enxame em espiral:** 36 morcegos de olhos vermelhos brilhando organizados numa hélice de 3,25 voltas subindo ao redor do Lorde, do chão até acima da cabeça, girando contínua — de frente lê hélice, de cima lê espiral. Fio de sangue escuro com reflexo molhado ligando os morcegos, gotas girando junto.
+- **Dano ao redor:** morcegos saem da espiral em ciclos, mordem os inimigos próximos (ferida, respingo, escorrimento, tremor) e voltam pra espiral.
+- **Suga de vida:** filetes de sangue escuro fluem dos inimigos atingidos pro Lorde, orbe acumulando nele, enquanto a espiral estiver ativa.
+- **Direção de arte:** a mesma aprovada nas outras magias — sangue escuro profundo, brilho só de reflexo molhado/viscoso, gotas com gravidade, nada de neon/energia.
+
+### Regras de jogo já decididas (implementação depois)
+
+- Enquanto ativa, a espiral gira em volta do vampiro: dano em área nos inimigos ao redor + suga de vida, sangue voltando pro Lorde (enche a barra de sangue / roubo de vida).
+- Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+- No jogo: gesto = clip GeckoLib em loop; morcegos = entidades/partículas próprias em hélice orbitando o jogador e mergulhando nos alvos; filetes = partículas por código próprio sobre o sistema vanilla, nesta direção de arte.
+- **A fechar com o Davi antes de programar:** custo de sangue por segundo (ou custo fixo + duração), cooldown, raio/altura da espiral, quantidade de morcegos e números de dano/suga.
+
 ## Próximos passos (na ordem do Davi)
 
 1. Próxima magia ou animação, uma de cada vez, no mesmo padrão de impacto — candidata: transformação com rugido.
