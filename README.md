@@ -16,6 +16,8 @@ Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVAC
 - ✅ **Magia Nuvem de Morcegos v002 (espiral)** — aprovada em 2026-12-20: enxame de 36 morcegos em espiral girando ao redor do Lorde, dando dano nos inimigos próximos e sugando a vida de volta pra ele.
 - ✅ **Armas de Sangue (pixel art v006 + animação fluido v001)** — aprovadas em 2026-12-20: espada, paxel, maça e arco de sangue com silhuetas agressivas triangulares e sangue fluido animado escorrendo e pingando em loop.
 
+- ✅ **Layout de Status v002** — aprovado em 2026-12-20: status com barra de sangue e estágio do vampirismo, rodinha de armas e magias com a cabeça do vampiro no centro, árvore de skills com ON/OFF e sangue fluindo/pingando no layout inteiro.
+
 Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
 
 ## A ideia

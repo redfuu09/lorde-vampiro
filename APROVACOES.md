@@ -134,6 +134,27 @@ Vereditos do Davi: **"Agora ficou top"** (conjunto pixel art) e **"Incrivel ta d
 - **A fechar com o Davi antes de programar:** dano de cada arma, custo de sangue pra conjurar/manter e por golpe/tiro, estágio que libera cada uma, durabilidade.
 - Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
 
+## 2026-12-20 — Layout de Status v002 ✅ aprovado
+
+Veredito do Davi: **"Sim"**, depois de pedir a cabeça do vampiro no meio da rodinha e sangue fluindo/pingando no layout inteiro. Apresentado antes de guardar, como ele pediu.
+
+- **Grade das 3 telas:** `grade-status-layout-v002.png` SHA256 `f0b4b1594f88c63ab2545f978f88c24380844c3355b9e974fa25eecb62711e17`, em `status-layout-v002/` local e no PC.
+- **GIF animado:** `previa-layout-sangue-fluindo-v002.gif` SHA256 `0da35981e024f17661ae84d6234392c0ebb60a917934e9d2735c25535a6e736a`, sangue pingando/fluindo sobre o layout.
+
+### Como o layout é (design fechado)
+
+- **Status/HUD:** forma Lorde, barra de **nível de sangue** (prévia 72/100 com gota pingando) e **estágio do vampirismo** em trilha de classes **Novato → Adepto → Mestre → Superior → Lorde**, estágio atual em destaque.
+- **Rodinha:** 8 fatias — 4 armas de sangue (espada/paxel/maça/arco pixel art v006 aprovadas) + 4 magias aprovadas (Sugar/Explosão/Espinho/Nuvem de Morcegos) — com a **cabeça do vampiro no centro**, igual ao Simbionte: rosto do Lorde aprovado, olhos vermelhos brilhando, sangue escorrendo do centro; nome da selecionada no topo.
+- **Skills:** árvore igual à do Simbionte, ramificações Sangue / Armas / Forma-Necro, nós comprados com selo ON/OFF, bloqueados com cadeado e custo, pontos de essência no topo.
+- **Design sanguíneo:** coisas vermelhas parecendo sangue nas 3 telas — filetes caindo do topo, bordas escorrendo, gotas pingando, poças no chão, veias vermelhas nas molduras, sangue fluindo animado.
+
+### A fechar com o Davi antes de programar
+
+- Nomes exatos das classes (ele citou adepto, mestre lendário e Lorde Vampiro; na prévia entrou Adepto como degrau 2 — Mestre Lendário substitui algum degrau?).
+- Barra de sangue com número (72/100) ou sem número, igual à HUD do Simbionte.
+- Teclas de status/rodinha/skills; nome e ganho dos pontos, custo por nó e reset da árvore.
+- Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+
 ## Próximos passos (na ordem do Davi)
 
 1. Próxima magia ou animação, uma de cada vez, no mesmo padrão de impacto — candidata: transformação com rugido.
