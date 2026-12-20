@@ -1,2 +1,39 @@
-# lorde-vampiro
-Mod Minecraft Fabric de vampiro inspirado em Skyrim: progressão longa até Lorde, magias de sangue e necromancia. Feito com Muse AI.
+# Lorde Vampiro
+
+Mod de Minecraft (Fabric) de vampiro inspirado em Skyrim — progressão longa até virar Lorde, magias de sangue e necromancia.
+
+> Feito por Davi Santos ([@redfuu09](https://github.com/redfuu09)), criador do canal [IA na Prática](https://www.youtube.com/@redfuu09), com Muse AI.
+> Estado atual: **plano e design** (2026-12-20). Ainda não há código nem jar — as decisões abaixo foram fechadas antes da primeira versão beta.
+
+## A ideia
+
+Você é mordido por um vampiro e começa como vampiro padrão. A progressão é bem longa, no estilo do nosso mod Simbionte: vai progredindo aos poucos enquanto joga Minecraft, subindo de classe — **Novato → Mestre → Superior → Lorde** — até, no ápice, praticamente resistir ao sol e se transformar na forma de Lorde Vampiro.
+
+## Decisões de design já fechadas
+
+1. **Como vira vampiro:** mordido por um vampiro, começa como vampiro padrão. Evolui para Lorde por upgrades devagar ou por um ritual mais rápido.
+2. **Sol:** enfraquece bastante e tira um pouco da regeneração, **sem causar dano**. Dá pra regenerar sugando outros mobs.
+3. **Sede:** barra de sangue separada + barra de fome separada — administrar as duas. Carne crua dá um pouco de sangue e pouca fome; carne cozida dá fome e zero sangue.
+4. **Beber sangue:** mordida rápida furtiva — aldeão dormindo não percebe e continua dormindo. Já a magia de sugar causa dano de verdade, suga bastante e o alvo percebe e fica hostil.
+5. **Forma Lorde:** transforma por botão, com animação do personagem se transformando (um pouco mais lenta que a do Simbionte) e rugido de poder no fim. Gasta sangue e exige um nível mínimo de sangue para transformar.
+6. **Voo:** voo livre estilo criativo + planar estilo elytra, reaproveitando as mecânicas do Minecraft; a animação 3D das asas aprimora depois.
+7. **Fraquezas:** só o sol. Sem alho, sem estaca de madeira, sem outras fraquezas.
+8. **Cura:** poção difícil de fabricar, com processos e rituais. Se curar e depois voltar a ser vampiro, **não perde a progressão**.
+
+## O que vem por aí
+
+- **Skill tree** própria, com habilidades selecionáveis, implementada aos poucos.
+- **Magias de sangue** de todos os tipos: sugar sangue, esfera que explode e puxa o sangue dos inimigos, e mais — com animação de sangue bem fluida, parecendo sangue mesmo sendo sugado.
+- **Necromancia:** invocar gárgulas, mortos-vivos e esqueletos; bem upado, esqueletos Wither; no ápice, talvez o Wither completo, com upgrade difícil de conseguir.
+- **Modelo 3D** do vampiro/Lorde, a partir de referências aprovadas.
+
+## Como este projeto é feito
+
+- Reaproveitar as mecânicas do Minecraft sempre que der, e criar do zero só o que é específico do vampiro — lição aprendida no Simbionte.
+- Toda funcionalidade nova nasce com um comando de acesso/teste junto.
+- Toda mudança de código atualiza este repositório com o que mudou.
+- Design aprovado ≠ implementar ≠ gerar jar.
+
+## Outros mods
+
+Veja os outros projetos no [perfil](https://github.com/redfuu09): Simbionte, Triturador, Aspectos, Baús, Bota Celeste, Tridentes Lendários e mais.
