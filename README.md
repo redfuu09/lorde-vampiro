@@ -5,6 +5,15 @@ Mod de Minecraft (Fabric) de vampiro inspirado em Skyrim — progressão longa a
 > Feito por Davi Santos ([@redfuu09](https://github.com/redfuu09)), criador do canal [IA na Prática](https://www.youtube.com/@redfuu09), com Muse AI.
 > Estado atual: **plano e design** (2026-12-20). Ainda não há código nem jar — as decisões abaixo foram fechadas antes da primeira versão beta.
 
+## Estado e aprovações
+
+Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVACOES.md)**, com data, veredito e arquivo, pra consultar depois sem perder decisão.
+
+- ✅ **Modelo 3D final do Lorde (v013)** — aprovado em 2026-12-20: rosto enfurecido, nariz tipo Voldemort, musculatura detalhada, asas encolhidas atrás das costas, proporção humana e olhos vermelhos brilhando no escuro.
+- ✅ **Magia Sugar Sangue v002** — aprovada em 2026-12-20: gesto de puxar com sangue escuro, molhado e pingando, fluindo do alvo pra mão.
+
+Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
+
 ## A ideia
 
 Você é mordido por um vampiro e começa como vampiro padrão. A progressão é bem longa, no estilo do nosso mod Simbionte: vai progredindo aos poucos enquanto joga Minecraft, subindo de classe — **Novato → Mestre → Superior → Lorde** — até, no ápice, praticamente resistir ao sol e se transformar na forma de Lorde Vampiro.
