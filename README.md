@@ -13,6 +13,7 @@ Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVAC
 - ✅ **Magia Sugar Sangue v002** — aprovada em 2026-12-20: gesto de puxar com sangue escuro, molhado e pingando, fluindo do alvo pra mão.
 - ✅ **Magia Explosão de Sangue v001** — aprovada em 2026-12-20: esfera de sangue arremessada que causa dano direto no impacto, expande com dano em área e suga a vida dos atingidos de volta pro Lorde.
 - ✅ **Magia Espinho de Sangue v001** — aprovada em 2026-12-20: sangue solidifica em espinhos cristalizados que avançam em leque pra frente, perfuram os inimigos e dissolvem em sangue líquido pingando.
+- ✅ **Magia Nuvem de Morcegos v002 (espiral)** — aprovada em 2026-12-20: enxame de 36 morcegos em espiral girando ao redor do Lorde, dando dano nos inimigos próximos e sugando a vida de volta pra ele.
 
 Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
 
