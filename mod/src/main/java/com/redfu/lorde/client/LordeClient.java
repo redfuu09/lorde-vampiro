@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Cliente: teclas configuráveis, barra de sangue, ícone da mordida, modelo do Lorde. */
 public class LordeClient implements ClientModInitializer {
+    static KeyMapping menuKey; // X configuravel; tela usa pra fechar
     private static final Identifier BITE_ICON =
             Identifier.fromNamespaceAndPath(LordeMod.MOD_ID, "textures/gui/mordida.png");
 
@@ -90,7 +91,7 @@ public class LordeClient implements ClientModInitializer {
                 new KeyMapping("key.lorde_vampiro.sugar_sangue", 71, cat)); // G
         KeyMapping glide = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.lorde_vampiro.voo", 66, cat)); // B
-        KeyMapping menu = KeyMappingHelper.registerKeyMapping(
+        KeyMapping menu = menuKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.lorde_vampiro.menu", 88, cat)); // X status/skills/armas
 
         // fabric.2 (errinho do Davi: icone aparecia mas F nao mordia):
@@ -108,8 +109,9 @@ public class LordeClient implements ClientModInitializer {
                 down[i] = now;
                 if (!pressed) continue;
                 if (i == 4) {
-                    if (client.gui.screen() instanceof LordeScreen) client.gui.screen().onClose();
-                    else if (client.gui.screen() == null) client.setScreenAndShow(new LordeScreen());
+                    // Abrir aqui; fechar e da propria tela (keyPressed
+                    // apos soltar), pra nao fechar no mesmo aperto.
+                    if (client.gui.screen() == null) client.setScreenAndShow(new LordeScreen());
                 } else if (client.gui.screen() == null) {
                     send(actions[i]);
                 }
@@ -134,8 +136,12 @@ public class LordeClient implements ClientModInitializer {
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xCC1A0508);
         g.fill(x, y, x + w, y + h, 0xFF2A0A0E);
         int fill = Math.round(w * st[2] / 100f);
-        if (fill > 0) g.fill(x, y, x + fill, y + h, 0xFFA3121B);
-        if (fill > 2) g.fill(x, y, x + fill, y + 2, 0xFFD92632);
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < fill; i++) { // superficie liquida ondulando (v007)
+            int wave = (int) Math.round(Math.sin(now / 240.0 + i * 0.25));
+            g.fill(x + i, y + 1 + wave, x + i + 1, y + h, i % 9 < 4 ? 0xFFA3121B : 0xFF8F1019);
+            g.fill(x + i, y + 1 + wave, x + i + 1, y + 2 + wave, 0xFFD92632);
+        }
         String label = LordeMod.CLASSES[Math.max(0, Math.min(4, st[1]))]
                 + (st[4] == 1 ? " §4(Lorde)" : "") + " §c" + st[2] + "/100";
         g.text(mc.font, label, x, y - 10, 0xFFFFC9C9, true);
