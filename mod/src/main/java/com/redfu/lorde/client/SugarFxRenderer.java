@@ -116,18 +116,41 @@ public final class SugarFxRenderer {
     }
 
     // Mao DIREITA de acao (espada/picareta). Lorde em 3a pessoa: posicao
-    // capturada da matriz do osso hand_right (PerBoneRender). Humano ou
-    // 1a pessoa (braco vanilla visivel): cinematica direta do rightArm
-    // real -- pivo/rotacoes capturados no setupAnim, centro da mao no
-    // cubo vanilla (local -1,10,0 a partir do pivo), transformacao do
-    // renderer vanilla (escala 0.9375, 16px=1 bloco, y invertido).
-    // Sem captura fresca retorna null e o quadro e pulado: efeito na
-    // mao nunca nasce de offset chutado (trava fabric.8).
+    // capturada da matriz do osso hand_right (PerBoneRender). Humano em
+    // 3a pessoa: cinematica direta do rightArm real -- pivo/rotacoes
+    // capturados no setupAnim, centro da mao no cubo vanilla (local
+    // -1,10,0 a partir do pivo), transformacao do renderer vanilla
+    // (escala 0.9375, 16px=1 bloco, y invertido). Sem captura fresca
+    // retorna null e o quadro e pulado: efeito na mao nunca nasce de
+    // offset chutado (trava fabric.8).
+    //
+    // 1a pessoa do proprio jogador (fabric.9, veredito do Davi: 3a pessoa
+    // muito bem, 1a nao aparecia): a mao de 1a pessoa NAO e o braco do
+    // modelo do mundo -- e o FirstPersonHandsAndItemsRenderer (26.3),
+    // que so chama renderPlayerArm com a mao principal vazia e nunca
+    // passa pelo setupAnim do avatar; a captura vanilla ficava velha/
+    // ausente e o quadro era pulado. A mao de 1a pessoa vive em espaco
+    // de camera por desenho vanilla: base do renderPlayerArm e
+    // translate(0.64 direita, -0.6 baixo, -0.72 frente). Ancora aqui =
+    // esse ponto puxado pra dentro/cima (0.44, -0.34, 0.80 frente) pra
+    // orbe flutuar sobre a mao visivel sem tampar a tela, convertida
+    // pra mundo pelos vetores reais da camera (forward/up/left).
     private static Vec3 raisedHand(Player p, boolean lord, float partial) {
         long now = System.currentTimeMillis();
-        boolean firstPerson = p == Minecraft.getInstance().player
-                && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-        if (lord && !firstPerson) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean firstPerson = p == mc.player
+                && mc.options.getCameraType().isFirstPerson();
+        if (firstPerson) {
+            var cam = mc.gameRenderer.mainCamera();
+            Vec3 fwd = new Vec3(cam.forwardVector().x(), cam.forwardVector().y(), cam.forwardVector().z());
+            Vec3 up = new Vec3(cam.upVector().x(), cam.upVector().y(), cam.upVector().z());
+            Vec3 right = new Vec3(-cam.leftVector().x(), -cam.leftVector().y(), -cam.leftVector().z());
+            return cam.position()
+                    .add(right.scale(0.44))
+                    .add(up.scale(-0.34))
+                    .add(fwd.scale(0.80));
+        }
+        if (lord) {
             BoneHand bone = BONE_HAND.get(p.getId());
             return bone != null && now - bone.atMs() < 300 ? bone.world() : null;
         }
