@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -61,6 +62,13 @@ public class LordeClient implements ClientModInitializer {
         ParticleProviderRegistry.getInstance().register(LordeMod.BLOOD_SPLASH,
                 sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
                         new BloodParticle(level, x, y, z, xd, yd, zd, sprites, BloodParticle.Kind.SPLASH));
+        ClientPlayNetworking.registerGlobalReceiver(LordeMod.SugarFxPayload.TYPE,
+                (payload, context) -> context.client().execute(() -> {
+                    if (payload.active()) SugarFxRenderer.start(payload.casterId(), payload.targetId());
+                    else SugarFxRenderer.stop(payload.casterId());
+                }));
+        LevelRenderEvents.COLLECT_SUBMITS.register(context ->
+                SugarFxRenderer.render(context.poseStack(), context.submitNodeCollector()));
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (type == EntityTypes.PLAYER) {
                 @SuppressWarnings("unchecked")

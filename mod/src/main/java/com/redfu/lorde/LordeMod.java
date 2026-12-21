@@ -71,6 +71,17 @@ public class LordeMod implements ModInitializer {
             b -> b.persistent(Codec.STRING).copyOnDeath()
                     .syncWith(ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
 
+    /** Evento pequeno do Sugar Sangue: cliente desenha as 5 fitas (fabric.5). */
+    public record SugarFxPayload(int casterId, int targetId, boolean active) implements CustomPacketPayload {
+        public static final Type<SugarFxPayload> TYPE =
+                new Type<>(Identifier.fromNamespaceAndPath(MOD_ID, "sugar_fx"));
+        public static final StreamCodec<io.netty.buffer.ByteBuf, SugarFxPayload> CODEC =
+                StreamCodec.composite(ByteBufCodecs.INT, SugarFxPayload::casterId,
+                        ByteBufCodecs.INT, SugarFxPayload::targetId,
+                        ByteBufCodecs.BOOL, SugarFxPayload::active, SugarFxPayload::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public record ActionPayload(String action) implements CustomPacketPayload {
         public static final Type<ActionPayload> TYPE =
                 new Type<>(Identifier.fromNamespaceAndPath(MOD_ID, "action"));
@@ -153,6 +164,7 @@ public class LordeMod implements ModInitializer {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE,
                 Identifier.fromNamespaceAndPath(MOD_ID, "blood_splash"), BLOOD_SPLASH);
         PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SugarFxPayload.TYPE, SugarFxPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, ctx) ->
                 ctx.server().execute(() -> action(ctx.player(), payload.action())));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -477,6 +489,7 @@ public class LordeMod implements ModInitializer {
         LivingEntity target = aimed(p, 12);
         if (target == null) { msg(p, "§7Nenhum alvo na mira (alcance 12)."); return; }
         SUGARING.put(p.getUUID(), new SugarChannel(target.getUUID(), SUGAR_TICKS));
+        broadcastSugarFx(p, target.getId(), true);
         st.sugar = true;
         save(p, st);
         p.level().playSound(null, p.blockPosition(),
@@ -494,8 +507,18 @@ public class LordeMod implements ModInitializer {
                 .add(fwd.scale(0.58)).add(left.scale(0.50));
     }
 
+    private static void broadcastSugarFx(ServerPlayer caster, int targetId, boolean active) {
+        var payload = new SugarFxPayload(caster.getId(), targetId, active);
+        for (ServerPlayer viewer : ((ServerLevel) caster.level()).players())
+            ServerPlayNetworking.send(viewer, payload);
+    }
+
     private static void endSugar(ServerPlayer p, boolean finished) {
-        SUGARING.remove(p.getUUID());
+        SugarChannel ch = SUGARING.remove(p.getUUID());
+        if (ch != null) {
+            Entity t = ((ServerLevel) p.level()).getEntity(ch.target());
+            broadcastSugarFx(p, t != null ? t.getId() : -1, false);
+        }
         St st = get(p);
         if (st.sugar) { st.sugar = false; save(p, st); }
         if (finished) {
@@ -525,39 +548,7 @@ public class LordeMod implements ModInitializer {
         if (side.lengthSqr() < 1.0e-6) side = new Vec3(1, 0, 0);
         side = side.normalize();
 
-        // 3 filetes em arco peito -> mao, gotas viajando em direcao a mao.
-        for (int stream = -1; stream <= 1; stream++) {
-            Vec3 from = chest.add(side.scale(stream * 0.22)).add(0, stream == 0 ? 0.12 : -0.05, 0);
-            Vec3 ctrl = from.lerp(hand, 0.5)
-                    .add(0, 0.35 + dist * 0.06, 0)
-                    .add(side.scale(stream * (0.30 + 0.10 * Math.sin(t * 0.35 + stream))));
-            for (int i = 0; i <= 10; i++) {
-                double u = i / 10.0;
-                // Bezier quadratica from -> ctrl -> hand.
-                Vec3 pos = from.scale((1 - u) * (1 - u))
-                        .add(ctrl.scale(2 * (1 - u) * u))
-                        .add(hand.scale(u * u));
-                Vec3 tangent = ctrl.subtract(from).scale(2 * (1 - u))
-                        .add(hand.subtract(ctrl).scale(2 * u)).normalize();
-                Vec3 vel = tangent.scale(0.30);
-                // count=0: offsets viram a velocidade da particula.
-                lvl.sendParticles(BLOOD_DROP, pos.x, pos.y, pos.z, 0,
-                        vel.x, vel.y, vel.z, 1.0);
-            }
-        }
-        // Ferida no peito: gotas saindo do inimigo.
-        if (t % 2 == 0) {
-            Vec3 vel = axis.normalize().scale(0.16).add(0, 0.05, 0);
-            lvl.sendParticles(BLOOD_DROP, chest.x, chest.y, chest.z, 0,
-                    vel.x, vel.y, vel.z, 1.0);
-        }
-        // Orbe de sangue pulsante na mao levantada.
-        if (t % 2 == 0) {
-            double a = t * 0.55;
-            lvl.sendParticles(BLOOD_ORB,
-                    hand.x + Math.cos(a) * 0.07, hand.y + Math.sin(t * 0.4) * 0.05,
-                    hand.z + Math.sin(a) * 0.07, 0, 0, 0.012, 0, 1.0);
-        }
+        // Fitas/orbe/gotas: geometria no cliente (SugarFxRenderer).
         // Pingos caindo com gravidade do filete e da mao; respingo no chao.
         if (t % 3 == 0) {
             double u = 0.25 + 0.5 * ((t * 37 % 10) / 10.0);
