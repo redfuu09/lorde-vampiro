@@ -201,6 +201,43 @@ Veredito do Davi: **"Rugido B, dragão antigo, aprovado"** — julgado pelo ouvi
 - **Como entra na programação:** no keyframe `lord_roar` da Transformação v003, o código toca os **eventos vanilla em camadas** com pitch/volume/atraso da receita. **Sem embutir áudio da Mojang no jar** — zero redistribuição de asset; ajustar depois é mudar número no código. Nomes exatos dos SoundEvents na 26.3 se confirmam na fase de código.
 - Julgamento final do volume/sensação é no teste em jogo; nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
 
+## 2026-12-21 — Modelo e animação de Transformação v012 ✅ aprovados
+
+Veredito do Davi: **"top modelo aprovado e animacao de tranformacao aprovado"**.
+
+Este registro fecha a revisão do clip de transformação iniciada depois da prévia v003 e substitui o clip v003 como animação aprovada. A cena aprovada na v003 continua a mesma: bolha esférica de sangue em espiral do pé pra cabeça, rotação como buraco negro, colapso, explosão e o Lorde aparecendo rugindo. O que a v012 corrige é a produção do gesto no Blockbench.
+
+- **Clip aprovado:** `lorde-vampiro-anim-transformacao-v012-rosto.bbmodel`, SHA256 `36b8386c941d3cf53136c1d860cc23b26cb119b11595e1769d627c01642e207a`, 42 animadores, 7,6 s, em `magias/transformacao-v012/`.
+- **GIF corpo inteiro:** `render-blockbench-transformacao-v012-rosto.gif`, SHA256 `b25192fc1ffaf7de56a98b083d02a4d17a811680cbe4d487fde42c815cd31c1e`.
+- **GIF close do rosto:** `close-rosto-rig-v012.gif`, SHA256 `ebc0ce012ed8e1d0dc9a7cef2fc7aa0173ee9dc95f7640f8743337303291d921`.
+- **Modelo:** modelo final v013 reaprovado junto, sem alteração da geometria aprovada.
+
+### O que ficou fechado na revisão v004–v012
+
+- **Rugido legível e fluido:** cabeça balançando levemente pra direita e esquerda durante o rugido, mandíbula aberta, peito estufado, movimento secundário e easing — sem pose dura.
+- **Asas:** na primeira transformação abrem até o final no rugido e depois recolhem fluidamente até ficarem pequenas atrás das costas, sem entrar no corpo nem na perna.
+- **Mãos com rig próprio:** 10 ossos novos por mão no clip (dedos e polegar), movimento baseado em anatomia real e nas fotos da mão do Davi; dedão na posição anatômica, nunca virado pra coxa. Mão aprovada na v011 ("agora sim") e mantida na v012.
+- **Rosto:** presas sempre visíveis no rugido, sem dente sumindo nem bug — o interior da boca foi pra trás dos dentes.
+- **Sangue:** bolha, buraco negro, colapso e explosão seguem como keyframes de partícula no clip; ganham vida por partículas na programação. Steve não está no arquivo; a troca Steve → Lorde é lógica de código.
+
+### Histórico da revisão (vereditos dele, um eixo por vez)
+
+- v003: prévia aprovada, mas no render o gesto não lia rugido — sinais invertidos no clip.
+- v004: sinais corrigidos; ele julgou duro, sem fluidez e cara bugada.
+- v005: fluidez e rosto corrigidos — "bem melhor"; pediu asas sem bugar no corpo e cabeça balançando no rugido.
+- v006: cabeça balançando; asa ainda entrava na perna e ele definiu a regra abre-total → recolhe-pequena.
+- v007: regra aplicada, mas no Blockbench real as asas não abriam e a parte de baixo estava errada — a prévia usava ordem de rotação diferente da do Blockbench.
+- v008: render na ordem do Blockbench, asas sólidas abrindo de verdade, sem clip e sem barra preta da capa.
+- v009–v010: rig de dedos criado e movimento refeito por anatomia real a partir das fotos da mão dele.
+- v011: dedão corrigido pra posição anatômica — mão aprovada ("agora sim").
+- v012: rosto corrigido, presas visíveis — **modelo e animação de transformação aprovados**.
+
+### Limites declarados
+
+- Prévias são render do arquivo `.bbmodel` fundo escuro, não screenshot da GUI do Blockbench nem o jogo; fluidez final confirma no play e em jogo.
+- Funcionário (segundo Muse) ainda não validou esta entrega — validação pendente, declarada.
+- Sem código e sem jar: design aprovado ≠ implementar ≠ gerar jar.
+
 ## Próximos passos (na ordem do Davi)
 
 1. Próxima frente visual, uma de cada vez, no mesmo padrão de impacto — candidatas: necromancia (gárgula/esqueleto), voo com asas abrindo, mordida furtiva.
