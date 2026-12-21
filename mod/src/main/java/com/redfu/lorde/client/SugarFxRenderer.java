@@ -239,7 +239,9 @@ public final class SugarFxRenderer {
     private static void orb(PoseStack.Pose pose, VertexConsumer consumer,
                             Vec3 center, Vec3 cam, double radius, double fade, double spin) {
         Vec3 c = center.subtract(cam);
-        int lat = 10, lon = 14;
+        // fabric.10 (A3.2 aprovada): malha mais densa pra orbe lisa,
+        // sem faceta quadriculada/esculpida; textura 512 com blur.
+        int lat = 24, lon = 32;
         int alpha = (int) (245 * fade);
         for (int i = 0; i < lat; i++) {
             double t0 = Math.PI * i / lat, t1 = Math.PI * (i + 1) / lat;
