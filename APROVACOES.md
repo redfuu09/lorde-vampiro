@@ -134,19 +134,30 @@ Vereditos do Davi: **"Agora ficou top"** (conjunto pixel art) e **"Incrivel ta d
 - **A fechar com o Davi antes de programar:** dano de cada arma, custo de sangue pra conjurar/manter e por golpe/tiro, estágio que libera cada uma, durabilidade.
 - Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
 
-## 2026-12-20 — Layout de Status v002 ✅ aprovado
+## 2026-12-20 — Layout de Status v007 ✅ aprovado (corrige v002)
 
-Veredito do Davi: **"Sim"**, depois de pedir a cabeça do vampiro no meio da rodinha e sangue fluindo/pingando no layout inteiro. Apresentado antes de guardar, como ele pediu.
+Veredito do Davi no conjunto final: **"Top"**. A v002 tinha sido aprovada sem querer e ele desaprovou em seguida ("ta muito basico quero mais bonito animações") — este registro substitui o da v002.
 
-- **Grade das 3 telas:** `grade-status-layout-v002.png` SHA256 `f0b4b1594f88c63ab2545f978f88c24380844c3355b9e974fa25eecb62711e17`, em `status-layout-v002/` local e no PC.
-- **GIF animado:** `previa-layout-sangue-fluindo-v002.gif` SHA256 `0da35981e024f17661ae84d6234392c0ebb60a917934e9d2735c25535a6e736a`, sangue pingando/fluindo sobre o layout.
+- **GIF principal:** `previa-layout-animado-v007.gif` SHA256 `acfc7f752273549906bbf1022dfffd8d12911bcb0f9ea37463f304cc14e4799a`, em `status-layout-v007/` local e no PC.
+- **Grade de ícones animados:** `grade-icones-magias-animados-v007.gif` SHA256 `73db8731ded614732d85f71390db81547f8f1e93a7b51ece3675cff16708039c`; grade das 3 telas `grade-status-layout-v007.png` SHA256 `96fc4afef0f61a2acfe1ffa580f78f8da82ec421b64ac9aae8d96a143f2fe471`. Tiras de textura animada 32×512 por ícone prontas pra programação.
 
 ### Como o layout é (design fechado)
 
-- **Status/HUD:** forma Lorde, barra de **nível de sangue** (prévia 72/100 com gota pingando) e **estágio do vampirismo** em trilha de classes **Novato → Adepto → Mestre → Superior → Lorde**, estágio atual em destaque.
-- **Rodinha:** 8 fatias — 4 armas de sangue (espada/paxel/maça/arco pixel art v006 aprovadas) + 4 magias aprovadas (Sugar/Explosão/Espinho/Nuvem de Morcegos) — com a **cabeça do vampiro no centro**, igual ao Simbionte: rosto do Lorde aprovado, olhos vermelhos brilhando, sangue escorrendo do centro; nome da selecionada no topo.
-- **Skills:** árvore igual à do Simbionte, ramificações Sangue / Armas / Forma-Necro, nós comprados com selo ON/OFF, bloqueados com cadeado e custo, pontos de essência no topo.
-- **Design sanguíneo:** coisas vermelhas parecendo sangue nas 3 telas — filetes caindo do topo, bordas escorrendo, gotas pingando, poças no chão, veias vermelhas nas molduras, sangue fluindo animado.
+- **Status/HUD:** forma Lorde, barra de **nível de sangue** (prévia 72/100) líquida pixel art — superfície ondulando com reflexo molhado, bolhas subindo e estourando, gota formando/alongando/pingando/respingando — e **estágio do vampirismo** em trilha **Novato → Adepto → Mestre → Superior → Lorde**, atual em destaque pulsando.
+- **Rodinha:** 8 fatias — 4 armas de sangue aprovadas + 4 magias aprovadas — com a **cabeça do vampiro no centro**, igual ao Simbionte, olhos vermelhos pulsando; seleção gira e pulsa com sangue fluindo na fatia.
+- **Skills:** árvore igual à do Simbionte, ramificações Sangue / Armas / Forma-Necro, nós com ON/OFF brilhando e sangue descendo pelos conectores, bloqueados com cadeado e custo, pontos de essência no topo.
+- **Design premium sanguíneo:** molduras ouro+osso ornamentadas, fundo texturizado com brasas, sangue pixel art bem feitinho fluindo/pingando nas 3 telas — filetes, veias pulsando, poças ondulando.
+- **Transição entre telas aprovada ("Eita que lindo"):** onda de sangue líquido cobre a tela com línguas orgânicas e gotas pingando, enche de sangue vivo com bolhas e escorre revelando a próxima tela com filetes residuais e poças. Nada de cortina chapada.
+- **Ícones de magia no nível das armas e animados:** Sugar (filetes fluindo pro orbe, garra puxando, gota pingando), Explosão/Esfera (núcleo rachado pulsando, respingo girando, gotas orbitando), Espinho (crescendo em onda, pontas acendendo, poça ondulando), Nuvem (morcegos orbitando em espiral, olhos piscando) — loop suave, sangue escuro cristalizado/líquido, dourado discreto.
+
+### Histórico v002–v006 (vereditos dele, um eixo por vez)
+
+- v002 desaprovada: muito básico, queria mais bonito e animações.
+- v003: design premium + animações; animação de sangue ainda básica, queria pixel art bem feitinha.
+- v004: sangue líquido caprichado; sangue da transição não agradou.
+- v005: transição refeita — "Eita que lindo"; ícones de magia abaixo da qualidade das armas.
+- v006: ícones redesenhados — "Agora sim goste"; pediu animação pra eles.
+- v007: ícones animados — **"Top"**, conjunto aprovado.
 
 ### A fechar com o Davi antes de programar
 
