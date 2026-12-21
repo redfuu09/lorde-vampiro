@@ -17,6 +17,7 @@ Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVAC
 - ✅ **Armas de Sangue (pixel art v006 + animação fluido v001)** — aprovadas em 2026-12-20: espada, paxel, maça e arco de sangue com silhuetas agressivas triangulares e sangue fluido animado escorrendo e pingando em loop.
 
 - ✅ **Layout de Status v007** — aprovado em 2026-12-20 (corrige a v002, desaprovada): status com barra de sangue líquida pixel art e estágio do vampirismo, rodinha de armas e magias com a cabeça do vampiro no centro, árvore de skills com ON/OFF, transição de sangue líquido entre telas e ícones de magia animados no nível das armas.
+- ✅ **Transformação v003 (bolha de sangue)** — aprovada em 2026-12-20 e aberta no Blockbench: bolha esférica de sangue se forma em espiral do pé pra cabeça cobrindo o Steve, rotaciona como buraco negro, colapsa e explode, e o Lorde aparece rugindo de asas abertas.
 
 Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
 

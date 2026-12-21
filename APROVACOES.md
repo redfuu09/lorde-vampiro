@@ -166,8 +166,34 @@ Veredito do Davi no conjunto final: **"Top"**. A v002 tinha sido aprovada sem qu
 - Teclas de status/rodinha/skills; nome e ganho dos pontos, custo por nó e reset da árvore.
 - Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
 
+## 2026-12-20 — Transformação v003 (bolha de sangue) ✅ aprovada
+
+Veredito do Davi: **"Top"** e pediu pra fazer no Blockbench — clip aberto no Blockbench do PC dele em `C:\Users\redfu\Lorde Vampiro\magias\transformacao-v003\lorde-vampiro-anim-transformacao-v003.bbmodel`.
+
+- **GIF:** `previa-transformacao-v003.gif` SHA256 `96f6e643948b56744db86fad2ff4f4d6e07897c2992fb24fed8385c67632c99f`, em `magias/transformacao-v003/` local e no PC (12 arquivos, hash conferido igual).
+- **Clip Blockbench/GeckoLib separado:** `lorde-vampiro-anim-transformacao-v003.bbmodel` SHA256 `483f03646a42a3c48ba6245945d1d3bcb71a24ba8b46e64dece5e167cb72bd31`, once 5,0s, 18 ossos, keyframes `blood_bubble_spiral/blackhole/collapse/explode` + `lord_roar`. Modelo final v013 intocado.
+
+### Como a transformação é (design fechado, correção dele: bolha, não ovo)
+
+1. **Bolha de sangue esférica** se forma em espiral em volta do Steve, **do pé pra cabeça**, até cobrir tudo.
+2. **Rotaciona como buraco negro:** disco de sangue orbitando a bolha, gotas e filetes sendo sugados pra dentro em espiral, velocidade aumentando.
+3. **Colapsa** pra dentro virando núcleo denso brilhando e **explode** em camadas (onda, névoa, respingo, gotas com gravidade).
+4. **Lorde aparece rugindo:** aterrissa com peso, asas abrem em estágios, braços e cabeça sobem, mandíbula abre progressiva, olhos brilhando, sangue escorrendo do corpo.
+5. Fluidez da v002 mantida: 120 frames ~24fps, easing em todas as fases, sangue pixel art no padrão aprovado.
+
+### Histórico v001–v002
+
+- v001: casulo rotativo — cena certa, pediu mais fluidez e qualidade.
+- v002: fluidez/qualidade superiores, mas formato de ovo/casulo oval — corrigiu pra bolha esférica espiral pé→cabeça, buraco negro, colapso e explosão.
+- v003: **"Top"**, aprovada e aberta no Blockbench dele.
+
+### A fechar antes de programar
+
+- Som do rugido ainda não existe (só keyframe `lord_roar`); custo de sangue e nível mínimo pra transformar, duração/cooldown da forma Lorde.
+- Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+
 ## Próximos passos (na ordem do Davi)
 
-1. Próxima magia ou animação, uma de cada vez, no mesmo padrão de impacto — candidata: transformação com rugido.
+1. Próxima frente visual, uma de cada vez, no mesmo padrão de impacto — candidatas: necromancia (gárgula/esqueleto), voo com asas abrindo, mordida furtiva.
 2. Animações do modelo.
 3. Programação por último (aí entram camada emissiva dos olhos, partículas de sangue e regras de jogo).
