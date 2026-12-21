@@ -100,15 +100,19 @@ public final class SugarFxRenderer {
             boolean firstPerson = caster == mc.player && mc.options.getCameraType().isFirstPerson();
             double fxScale = firstPerson ? 0.45 : 1.0;
             Vec3 orbCenter = hand.add(0, 0.22 + 0.03 * Math.sin(age * 5.0), 0);
-            collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(RIBBON),
+            // fabric.11 (A3.2 esfera enrolada aprovada pelo Davi): sangue
+            // opaco, pouca refletividade -- sem emissivo forte (fita tipo
+            // metal na fabric.10), esfera externa unica face da frente
+            // com pele equiretangular; esfera interna contraria removida
+            // (aparecia atraves e chapava dois tons).
+            collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(RIBBON),
                     (poseEntry, consumer) -> {
                         for (int r = 0; r < RIBBONS; r++)
                             ribbon(poseEntry, consumer, chest, orbCenter, cam, age, r, fade, fxScale);
                     });
-            collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(ORB),
+            collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(ORB),
                     (poseEntry, consumer) -> {
-                        orb(poseEntry, consumer, orbCenter, cam, (0.19 + 0.025 * Math.sin(age * 7.0)) * fxScale, fade, age * 1.8);
-                        orb(poseEntry, consumer, orbCenter, cam, (0.10 + 0.015 * Math.sin(age * 9.0 + 1.0)) * fxScale, fade, -age * 2.6);
+                        orb(poseEntry, consumer, orbCenter, cam, (0.19 + 0.025 * Math.sin(age * 7.0)) * fxScale, fade, age * 1.8, 24, 32, 1.0);
                         for (int r = 0; r < RIBBONS; r++)
                             drops(poseEntry, consumer, chest, orbCenter, cam, age, r, fade, fxScale);
                     });
@@ -220,45 +224,61 @@ public final class SugarFxRenderer {
 
     private static void drops(PoseStack.Pose pose, VertexConsumer consumer,
                               Vec3 from, Vec3 to, Vec3 cam, double age, int ribbon, double fade, double fxScale) {
+        // Gota = mini-esfera com a mesma pele A3.2 (billboard com a pele
+        // enrolada viraria retangulo opaco; disco antigo nao existe mais).
         for (int d = 0; d < 3; d++) {
             double u = (age * 0.55 + d / 3.0 + ribbon * 0.13) % 1.0;
-            Vec3 p = curvePoint(from, to, age, ribbon, u).subtract(cam);
+            Vec3 p = curvePoint(from, to, age, ribbon, u);
             double s = (0.045 + 0.03 * u) * fxScale;
-            // Gota billboard: quad virado pra camera (eixos da camera via posicao).
-            Vec3 up = new Vec3(0, 1, 0);
-            Vec3 right = up.cross(p.normalize());
-            if (right.lengthSqr() < 1.0e-8) right = new Vec3(1, 0, 0);
-            right = right.normalize().scale(s);
-            Vec3 upS = up.scale(s * 1.35);
-            int alpha = (int) (240 * fade);
-            quadUv(pose, consumer, p.subtract(right).subtract(upS), p.add(right).subtract(upS),
-                    p.add(right).add(upS), p.subtract(right).add(upS), 0, 0, 1, 1, alpha);
+            orb(pose, consumer, p, cam, s, fade, age * 2.0 + ribbon, 10, 14, 1.35);
         }
     }
 
     private static void orb(PoseStack.Pose pose, VertexConsumer consumer,
-                            Vec3 center, Vec3 cam, double radius, double fade, double spin) {
+                            Vec3 center, Vec3 cam, double radius, double fade, double spin,
+                            int lat, int lon, double yScale) {
         Vec3 c = center.subtract(cam);
-        // fabric.10 (A3.2 aprovada): malha mais densa pra orbe lisa,
-        // sem faceta quadriculada/esculpida; textura 512 com blur.
-        int lat = 24, lon = 32;
-        int alpha = (int) (245 * fade);
+        // fabric.11: pele equiretangular A3.2 (u=longitude, v=latitude),
+        // face da frente unica, escurecimento de borda + brilho pontual
+        // pequeno por vertice (simulado na previa aprovada), luz nao
+        // cheia pra nao ler emissivo/metal.
+        int alpha = (int) (255 * fade);
         for (int i = 0; i < lat; i++) {
             double t0 = Math.PI * i / lat, t1 = Math.PI * (i + 1) / lat;
             for (int j = 0; j < lon; j++) {
                 double p0 = Math.PI * 2 * j / lon + spin, p1 = Math.PI * 2 * (j + 1) / lon + spin;
-                quadUv(pose, consumer,
-                        sphere(c, radius, t0, p0), sphere(c, radius, t0, p1),
-                        sphere(c, radius, t1, p1), sphere(c, radius, t1, p0),
-                        j / (float) lon, i / (float) lat,
-                        (j + 1) / (float) lon, (i + 1) / (float) lat, alpha);
+                orbVertex(pose, consumer, c, radius, yScale, t0, p0, j / (float) lon, i / (float) lat, alpha);
+                orbVertex(pose, consumer, c, radius, yScale, t0, p1, (j + 1) / (float) lon, i / (float) lat, alpha);
+                orbVertex(pose, consumer, c, radius, yScale, t1, p1, (j + 1) / (float) lon, (i + 1) / (float) lat, alpha);
+                orbVertex(pose, consumer, c, radius, yScale, t1, p0, j / (float) lon, (i + 1) / (float) lat, alpha);
             }
         }
     }
 
-    private static Vec3 sphere(Vec3 c, double r, double theta, double phi) {
-        return c.add(r * Math.sin(theta) * Math.cos(phi), r * Math.cos(theta),
-                r * Math.sin(theta) * Math.sin(phi));
+    private static void orbVertex(PoseStack.Pose pose, VertexConsumer consumer,
+                                  Vec3 c, double r, double yScale, double theta, double phi,
+                                  float u, float v, int alpha) {
+        Vec3 n = new Vec3(Math.sin(theta) * Math.cos(phi), Math.cos(theta),
+                Math.sin(theta) * Math.sin(phi));
+        Vec3 p = c.add(n.x * r, n.y * r * yScale, n.z * r);
+        // Camera na origem (vertices relativos a camera): visao = -p.
+        Vec3 view = p.normalize().scale(-1);
+        double fres = Math.abs(n.dot(view));
+        double shade = 0.42 + 0.58 * Math.pow(fres, 0.7);
+        Vec3 half = view.add(0, 0.55, 0).normalize();
+        double spec = Math.pow(Math.max(0, n.dot(half)), 24) * 0.32;
+        int red = clamp255((shade + spec) * 255);
+        int green = clamp255((shade + spec * 0.55) * 255);
+        consumer.addVertex(pose, (float) p.x, (float) p.y, (float) p.z)
+                .setColor(red, green, green, Math.max(0, Math.min(255, alpha)))
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(0xB000B0)
+                .setNormal(pose, (float) n.x, (float) n.y, (float) n.z);
+    }
+
+    private static int clamp255(double x) {
+        return Math.max(0, Math.min(255, (int) x));
     }
 
     private static void quad(PoseStack.Pose pose, VertexConsumer consumer,
@@ -286,7 +306,7 @@ public final class SugarFxRenderer {
                 .setColor(255, 255, 255, Math.max(0, Math.min(255, alpha)))
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(0xF000F0)
+                .setLight(0xB000B0)
                 .setNormal(pose, 0f, 1f, 0f);
     }
 }

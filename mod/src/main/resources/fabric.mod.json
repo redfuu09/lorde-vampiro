@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "lorde_vampiro",
-  "version": "0.1.0-fabric.10",
+  "version": "0.1.0-fabric.11",
   "name": "Lorde Vampiro",
   "description": "Mod de vampiro inspirado em Skyrim: progressao longa ate Lorde, magias de sangue e necromancia. Feito com Muse AI.",
   "authors": ["Davi Santos", "Muse AI"],

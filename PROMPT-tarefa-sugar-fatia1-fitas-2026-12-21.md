@@ -115,3 +115,47 @@ Simbionte); humano/1ª pessoa por cinemática direta do `rightArm`
 vanilla real capturado no setupAnim; sem captura fresca o quadro é
 pulado, nunca offset chutado. Trava gravada em
 `fabric_minecraft_modding` §8: efeito na mão sempre no osso.
+
+## Veredito fabric.8 e correção fabric.9 — 1ª pessoa (2026-12-21)
+Davi: 3ª pessoa funcionando muito bem; 1ª pessoa o efeito não aparecia.
+Causa (bytecode 26.3): mão de 1ª pessoa é o
+`FirstPersonHandsAndItemsRenderer`, que só chama `renderPlayerArm` com
+mão principal vazia e não passa pelo `setupAnim` do avatar — captura
+vanilla velha/ausente, quadro pulado. Fabric.9: em 1ª pessoa a âncora
+é espaço de câmera da mão direita vanilla (base `renderPlayerArm`
+0,64 direita / -0,6 baixo / 0,72 frente, puxada p/ 0,44 / -0,34 / 0,80)
+convertida pelos vetores reais da câmera; escala 0,45 mantida pra não
+tampar. 3ª pessoa intocada (osso `hand_right`). Parcial, aguardando
+teste em jogo dele.
+
+## Veredito fabric.9 textura e parada (2026-12-21)
+Davi: textura A às vezes quadriculada, quer lisa parecendo líquido de
+verdade. Depois mudou: NÃO implementar automaticamente — quer ver/
+testar/perguntar antes. Jar parado: nenhuma fabric.10 gerada/instalada,
+mod local revertido pra fabric.9 (texturas A 128x32/64, hashes
+5adff582/46db21ad). Opções lisas só prévia em
+`magias/sugar-orbe-lisa-opcoes-v003/` (A1 vórtice liso, A2 líquido
+fluindo, A3 vidro líquido; grade + GIF movimento) e antes/depois em
+`magias/sugar-textura-lisa-v002/`. Implementar só após escolha dele.
+
+## Escolha A3.2 e fabric.10 (2026-12-21)
+Davi aprovou A3.2 viscoso escuro (opaco, bem avermelhado, pouca
+refletividade, veinhas) e mandou colocar. Fabric.10: fita 1024x256 +
+orbe 512 da A3.2, `.png.mcmeta` blur=true/clamp=false (filtragem
+linear, sem quadriculado), malha da orbe 24x32 (antes 10x14) pra
+superficie lisa. Ancora osso hand_right (3a pessoa) e camera 1a
+pessoa da fabric.9 intocadas.
+
+## Fabric.11 — A3.2 esfera enrolada (2026-12-21)
+Print do Davi na fabric.10: orbe em dois tons chapados, fitas brilhantes
+tipo metal. Causa provada: A3.2 desenhada como disco 2D de frente e
+enrolada na esfera inteira (centro/borda viram dois lados); emissivo +
+luz cheia + esfera interna contraria agravando. Davi aprovou opcao A
+("adapta a textura pro modelo") e a previa da esfera ja enrolada
+("perfeito", magias/sugar-a32-esfera-v005/). Fabric.11: pele
+equiretangular 1024x512 opaca com veinhas (hash d53e9d42) + fita opaca
+1024x256 (34ae37e7), esfera externa unica face da frente, escurecimento
+de borda + brilho pontual por vertice, fitas/orbe entityTranslucent sem
+emissivo forte, luz 0xB000B0, gotas viraram mini-esferas com a mesma
+pele. Ancora osso hand_right (3a) e camera (1a) intocadas. Parcial,
+aguardando teste em jogo dele.
