@@ -189,8 +189,17 @@ Veredito do Davi: **"Top"** e pediu pra fazer no Blockbench — clip aberto no B
 
 ### A fechar antes de programar
 
-- Som do rugido ainda não existe (só keyframe `lord_roar`); custo de sangue e nível mínimo pra transformar, duração/cooldown da forma Lorde.
+- Som do rugido aprovado depois (Rugido B dragão antigo, seção própria abaixo); custo de sangue e nível mínimo pra transformar, duração/cooldown da forma Lorde.
 - Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+
+## 2026-12-20 — Rugido B (dragão antigo) ✅ aprovado
+
+Veredito do Davi: **"Rugido B, dragão antigo, aprovado"** — julgado pelo ouvido entre 3 amostras de base vanilla (A fera bruta/Warden, B dragão antigo, C chefe final/Wither).
+
+- **Amostra guardada:** `audio/rugido-b-dragao-antigo-aprovado.mp3` SHA256 `e1a140c6e12ae80895561ecabc90a09d9f1f6d804b5f103e1361c9adf8e94804`, 2,95 s, ≈ −17,7 LUFS, pico −8,43 dBTP, local e no PC em `C:\Users\redfu\Lorde Vampiro\audio\`.
+- **Receita (base vanilla 26.3, camadas):** growl do Ender Dragon (`mob/enderdragon/growl3.ogg`) pitch ×0,82 volume 0,62 + ambiente do Wither (`mob/wither/idle1.ogg`) pitch ×0,65 volume 0,20 com atraso de 250 ms — senhor antigo nobre e morto-vivo, sem colar a identidade de outro mob no Lorde.
+- **Como entra na programação:** no keyframe `lord_roar` da Transformação v003, o código toca os **eventos vanilla em camadas** com pitch/volume/atraso da receita. **Sem embutir áudio da Mojang no jar** — zero redistribuição de asset; ajustar depois é mudar número no código. Nomes exatos dos SoundEvents na 26.3 se confirmam na fase de código.
+- Julgamento final do volume/sensação é no teste em jogo; nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
 
 ## Próximos passos (na ordem do Davi)
 

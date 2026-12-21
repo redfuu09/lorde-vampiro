@@ -18,6 +18,7 @@ Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVAC
 
 - ✅ **Layout de Status v007** — aprovado em 2026-12-20 (corrige a v002, desaprovada): status com barra de sangue líquida pixel art e estágio do vampirismo, rodinha de armas e magias com a cabeça do vampiro no centro, árvore de skills com ON/OFF, transição de sangue líquido entre telas e ícones de magia animados no nível das armas.
 - ✅ **Transformação v003 (bolha de sangue)** — aprovada em 2026-12-20 e aberta no Blockbench: bolha esférica de sangue se forma em espiral do pé pra cabeça cobrindo o Steve, rotaciona como buraco negro, colapsa e explode, e o Lorde aparece rugindo de asas abertas.
+- ✅ **Rugido B (dragão antigo)** — aprovado em 2026-12-20 pelo ouvido: growl de Ender Dragon grave com fundo de Wither bem baixo, tocado por eventos vanilla em camadas no keyframe `lord_roar`, sem embutir áudio da Mojang no jar.
 
 Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
 
