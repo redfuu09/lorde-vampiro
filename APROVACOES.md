@@ -238,8 +238,39 @@ Este registro fecha a revisão do clip de transformação iniciada depois da pr�
 - Funcionário (segundo Muse) ainda não validou esta entrega — validação pendente, declarada.
 - Sem código e sem jar: design aprovado ≠ implementar ≠ gerar jar.
 
+## 2026-12-21 — Mordida Furtiva v001 (ícone + cena + spec) ✅ aprovada
+
+Veredito do Davi ao ver o ícone, o ícone animado e a prévia de cena: **"sim"** — é isso que ele imaginou.
+
+### Como funciona (spec definida por ele)
+
+- **Vale nas duas formas:** humano (vampiro não transformado) e transformado em Lorde Vampiro.
+- **Segurar Shift + mirar** num alvo válido (aldeão, zumbi, esqueleto etc.): aparece o **ícone de mordida sobre o alvo mirado**, indicando que dá para morder.
+- **Apertar a tecla da mordida** (tecla ainda a definir com ele): o vampiro morde o alvo mirado.
+- **Sem rastros:** o alvo sofre o dano e tem o sangue sugado (enche a barra de sangue), mas **não percebe, não fica hostil** e não sabe que sofreu. É o oposto da magia Sugar Sangue, em que o alvo percebe e fica hostil.
+
+### Visual aprovado
+
+- **Ícone v001** pixel art 32×32 no padrão aprovado (sangue escuro profundo, osso, dourado): gengiva escura em arco, duas presas longas triangulares com sangue na ponta, dentinhos entre elas e gotas caindo. Sprite `icone-mordida-furtiva-32.png` SHA256 `69b9bed00707b7150928c510e73934744171c5e5261b911ad0042b124366baa3`; grade de apresentação `grade-icone-mordida-furtiva-v001.png` SHA256 `5b2aa96eebf0169acedcd95dfd175e708925513da046872ec792600ba41c1be0`, em `magias/mordida-furtiva-v001/`.
+- **Ícone animado v001:** `icone-mordida-furtiva-animado-v001.gif` SHA256 `0c108efc62e50bf647bc66370e3880c66b037ee3899cd726edc2e9d7b1a707b4` (pulso + gota em loop); tira de textura 32×512 pronta pra programação.
+- **Prévia de cena v001:** `previa-cena-mordida-furtiva-v001.gif` SHA256 `ca85d9adeec8d0d5a264df6fb278a0a0915a33f178ccc1db182ad356bf0717b7` — Shift mirando com o ícone sobre o aldeão → tecla da mordida → morde e suga (barra de sangue sobe) → aldeão segue sem saber de nada, sem rastros.
+
+### A fechar com o Davi antes de programar
+
+- Qual tecla executa a mordida; alcance máximo da mira; precisa estar atrás/agachado ou só Shift + mira basta.
+- Quais alvos valem (aldeão, zumbi, esqueleto, outros jogadores, animais?) e se alvo dormindo muda algo.
+- Dano, quantidade de sangue sugado, cooldown e se pode repetir no mesmo alvo.
+- Se testemunhas (outros aldeões/guardas) percebem mesmo o alvo não percebendo.
+- Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+
+### Limites declarados
+
+- Ícone e cena são prévia/mock pixel art fundo escuro, não o jogo; julgamento final em jogo.
+- Funcionário (segundo Muse) ainda não validou esta entrega — validação pendente, declarada.
+- Sem código e sem jar: design aprovado ≠ implementar ≠ gerar jar.
+
 ## Próximos passos (na ordem do Davi)
 
-1. Próxima frente visual, uma de cada vez, no mesmo padrão de impacto — candidatas: necromancia (gárgula/esqueleto), voo com asas abrindo, mordida furtiva.
+1. Mordida Furtiva v001 aprovada; fechar tecla e alcance com o Davi. Próxima frente visual depois, uma de cada vez — candidatas: necromancia (gárgula/esqueleto), voo com asas abrindo.
 2. Animações do modelo.
 3. Programação por último (aí entram camada emissiva dos olhos, partículas de sangue e regras de jogo).

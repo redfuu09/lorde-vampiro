@@ -3,7 +3,7 @@
 Mod de Minecraft (Fabric) de vampiro inspirado em Skyrim — progressão longa até virar Lorde, magias de sangue e necromancia.
 
 > Feito por Davi Santos ([@redfuu09](https://github.com/redfuu09)), criador do canal [IA na Prática](https://www.youtube.com/@redfuu09), com Muse AI.
-> Estado atual: **plano, design e aprovações de modelo, magias e animação de transformação** (2026-12-21). Ainda não há código nem jar — as decisões abaixo foram fechadas antes da primeira versão beta.
+> Estado atual: **plano, design e aprovações de modelo, magias, animação de transformação e mordida furtiva** (2026-12-21). Ainda não há código nem jar — as decisões abaixo foram fechadas antes da primeira versão beta.
 
 ## Estado e aprovações
 
@@ -19,6 +19,7 @@ Tudo que já foi aprovado pelo Davi fica registrado em **[APROVACOES.md](APROVAC
 - ✅ **Layout de Status v007** — aprovado em 2026-12-20 (corrige a v002, desaprovada): status com barra de sangue líquida pixel art e estágio do vampirismo, rodinha de armas e magias com a cabeça do vampiro no centro, árvore de skills com ON/OFF, transição de sangue líquido entre telas e ícones de magia animados no nível das armas.
 - ✅ **Transformação v003 (bolha de sangue)** — prévia aprovada em 2026-12-20: bolha esférica de sangue se forma em espiral do pé pra cabeça cobrindo o Steve, rotaciona como buraco negro, colapsa e explode, e o Lorde aparece rugindo de asas abertas.
 - ✅ **Modelo e animação de Transformação v012** — aprovados em 2026-12-21 ("top modelo aprovado e animacao de tranformacao aprovado"): rugido fluido com a cabeça balançando, asas que abrem até o final na primeira transformação e recolhem pequenas atrás das costas sem clipar o corpo, mãos com rig de dedos em movimento anatômico e presas sempre visíveis, sem dente sumindo.
+- ✅ **Mordida Furtiva v001 (ícone + cena + spec)** — aprovada em 2026-12-21 ("sim"): vale humano e transformado em Lorde; segurar Shift mirando mostra o ícone de mordida sobre o alvo (aldeão, zumbi, esqueleto), a tecla da mordida executa e o alvo perde sangue sem perceber e sem ficar hostil — sem rastros. Tecla e alcance ainda a fechar.
 - ✅ **Rugido B (dragão antigo)** — aprovado em 2026-12-20 pelo ouvido: growl de Ender Dragon grave com fundo de Wither bem baixo, tocado por eventos vanilla em camadas no keyframe `lord_roar`, sem embutir áudio da Mojang no jar.
 
 Ordem de trabalho: modelo 3D primeiro, uma coisa de cada vez → animações → programação por último.
