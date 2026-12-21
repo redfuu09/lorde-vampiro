@@ -29,7 +29,7 @@ public class LordeClient implements ClientModInitializer {
 
     /** Lê o estado sincronizado do jogador local: [vampiro, classe, sangue, progresso, lorde]. */
     static int[] state(Player p) {
-        int[] out = new int[5];
+        int[] out = new int[6];
         if (p == null) return out;
         String s = p.getAttachedOrElse(LordeMod.STATE, "");
         String[] parts = s.split(";");
@@ -39,6 +39,7 @@ public class LordeClient implements ClientModInitializer {
             if (parts.length > 3) out[2] = Integer.parseInt(parts[3]);
             if (parts.length > 4) out[3] = Integer.parseInt(parts[4]);
             if (parts.length > 5) out[4] = Integer.parseInt(parts[5]);
+            if (parts.length > 6) out[5] = Integer.parseInt(parts[6]);
         } catch (NumberFormatException ignored) {}
         return out;
     }
@@ -66,17 +67,34 @@ public class LordeClient implements ClientModInitializer {
                 new KeyMapping("key.lorde_vampiro.sugar_sangue", 71, cat)); // G
         KeyMapping glide = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.lorde_vampiro.voo", 66, cat)); // B
+        KeyMapping menu = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.lorde_vampiro.menu", 88, cat)); // X status/skills/armas
 
+        // fabric.2 (errinho do Davi: icone aparecia mas F nao mordia):
+        // F e a tecla vanilla de trocar de mao e o consumeClick nao
+        // chegava. Polling isDown com borda de subida resolve o conflito
+        // e vale pra todas as teclas do mod.
+        boolean[] down = new boolean[5];
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player == null || client.gui.screen() != null) return;
-            if (bite.consumeClick()) send("bite");
-            if (transform.consumeClick()) send("transform");
-            if (sugar.consumeClick()) send("sugar");
-            if (glide.consumeClick()) send("glide");
+            if (client.player == null) return;
+            KeyMapping[] keys = {bite, transform, sugar, glide, menu};
+            String[] actions = {"bite", "transform", "sugar", "glide", null};
+            for (int i = 0; i < keys.length; i++) {
+                boolean now = keys[i].isDown();
+                boolean pressed = now && !down[i];
+                down[i] = now;
+                if (!pressed) continue;
+                if (i == 4) {
+                    if (client.gui.screen() instanceof LordeScreen) client.gui.screen().onClose();
+                    else if (client.gui.screen() == null) client.setScreenAndShow(new LordeScreen());
+                } else if (client.gui.screen() == null) {
+                    send(actions[i]);
+                }
+            }
         });
     }
 
-    private static void send(String action) {
+    static void send(String action) {
         if (ClientPlayNetworking.canSend(LordeMod.ActionPayload.TYPE))
             ClientPlayNetworking.send(new LordeMod.ActionPayload(action));
     }
@@ -115,7 +133,7 @@ public class LordeClient implements ClientModInitializer {
         Player p = mc.player;
         Vec3 eye = p.getEyePosition();
         Vec3 look = p.getLookAngle();
-        double range = 4.5;
+        double range = 5.0;
         Vec3 end = eye.add(look.scale(range));
         AABB box = p.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
         for (var e : mc.level.getEntities(p, box)) {

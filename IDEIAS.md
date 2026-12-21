@@ -26,3 +26,11 @@ Nas palavras dele: vale **humano e também transformado em Lorde Vampiro**; segu
 - Dano, quantidade de sangue sugado, cooldown e se pode repetir no mesmo alvo.
 - Se testemunhas (outros aldeões/guardas) percebem mesmo o alvo não percebendo.
 - Nasce com comando de acesso/teste junto, como toda funcionalidade do projeto.
+
+## 2026-12-21 — Magia de sangue REAL (anotado pelo Davi, tratar depois)
+
+Davi testou a fabric.1 e julgou a magia de sangue simples demais, com partículas do Minecraft. Pedido dele: sangue de verdade puxando do inimigo, dando pra ver o sangue e pingando, igual à prévia aprovada — "virar um mago de sangue top". Não é partícula vanilla solta: filetes contínuos do alvo pra mão, gotas com gravidade, respingo/escorrimento/poça, sangue escuro profundo com brilho molhado (direção de arte já aprovada). Vale pra Sugar Sangue e pras outras magias (Explosão, Espinho, Nuvem) quando entrarem. Anotado pra tratar depois da fabric.2; a sequência de transformação da fabric.2 já usa partículas próprias coreografadas nesse espírito.
+
+## 2026-12-21 — Transformação nada seca (reforço do Davi, entra na fabric.2)
+
+Davi reforçou: transformação muito seca não passa. Quer casulo/bolha de sangue envolvendo, explosão tipo buraco negro e aparecer já rugindo pronto pra batalha. Sequência implementada na fabric.2: espiral de sangue pé→cabeça fechando a bolha, rotação/colapso tipo buraco negro sugando, explosão e o modelo simplificado v004 surge rugindo (rugido B em camadas vanilla).

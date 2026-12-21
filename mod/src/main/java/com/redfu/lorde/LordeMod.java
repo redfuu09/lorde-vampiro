@@ -67,11 +67,31 @@ public class LordeMod implements ModInitializer {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Skill tree v1 (tela X): id, nome, ramo, classe minima. ON/OFF por no. */
+    public record Skill(String id, String name, String branch, int classeMin, String desc) {}
+    public static final Skill[] SKILLS = {
+        new Skill("mordida_profunda", "Mordida Profunda", "Sangue", 0, "+10 sangue na mordida furtiva"),
+        new Skill("sugar_forte", "Sugar Forte", "Sangue", 1, "Sugar Sangue +4 dano e +10 sangue"),
+        new Skill("regen_sangue", "Regen de Sangue", "Sangue", 2, "Regenera vida com sangue >= 50"),
+        new Skill("arma_viva", "Arma Viva", "Armas", 0, "Armas de sangue custam metade pra conjurar"),
+        new Skill("golpe_sangrento", "Golpe Sangrento", "Armas", 1, "Acertar com arma de sangue suga +2"),
+        new Skill("arco_sangue", "Arco de Sangue", "Armas", 2, "Libera o arco na rodinha"),
+        new Skill("asas_lorde", "Asas do Lorde", "Forma/Necro", 0, "Voo e planar na forma Lorde"),
+        new Skill("pele_lorde", "Pele do Lorde", "Forma/Necro", 2, "Resistencia extra transformado"),
+        new Skill("necromancia", "Necromancia", "Forma/Necro", 3, "Em breve: invocar esqueleto"),
+    };
+    public static int skillIndex(String id) {
+        for (int i = 0; i < SKILLS.length; i++) if (SKILLS[i].id().equals(id)) return i;
+        return -1;
+    }
+
     static final class St {
         boolean vampire; int classe; int blood = 50; int progress; boolean lord;
+        int skills; // bitmask ON/OFF da skill tree
+        boolean skillOn(String id) { int i = skillIndex(id); return i >= 0 && (skills & (1 << i)) != 0; }
         String encode() {
-            return "1;" + (vampire ? 1 : 0) + ";" + classe + ";" + blood + ";"
-                    + progress + ";" + (lord ? 1 : 0);
+            return "2;" + (vampire ? 1 : 0) + ";" + classe + ";" + blood + ";"
+                    + progress + ";" + (lord ? 1 : 0) + ";" + skills;
         }
         static St decode(String s) {
             St st = new St();
@@ -83,6 +103,7 @@ public class LordeMod implements ModInitializer {
                 if (p.length > 3) st.blood = clamp(Integer.parseInt(p[3]), 0, 100);
                 if (p.length > 4) st.progress = Math.max(0, Integer.parseInt(p[4]));
                 if (p.length > 5) st.lord = "1".equals(p[5]);
+                if (p.length > 6) st.skills = Integer.parseInt(p[6]);
             } catch (NumberFormatException ignored) {}
             return st;
         }
@@ -120,9 +141,23 @@ public class LordeMod implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tick++;
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) tickTransform(p);
             if (tick % 20 != 0) return;
             for (ServerPlayer p : server.getPlayerList().getPlayers()) tickPlayer(p);
         });
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register(
+                (player, level, hand, entity, hit) -> {
+                    if (!level.isClientSide() && player instanceof ServerPlayer sp
+                            && entity instanceof LivingEntity
+                            && LordeWeapons.isBloodWeapon(sp.getMainHandItem())) {
+                        St st = get(sp);
+                        if (st.vampire && st.skillOn("golpe_sangrento") && st.blood < 100) {
+                            st.blood = clamp(st.blood + 2, 0, 100);
+                            save(sp, st);
+                        }
+                    }
+                    return net.minecraft.world.InteractionResult.PASS;
+                });
         registerCommands();
     }
 
@@ -147,14 +182,15 @@ public class LordeMod implements ModInitializer {
             applyForm(p, st, true);
             msg(p, "§4O sangue acabou — você voltou à forma humana.");
         }
-        if (st.blood >= 70 && p.getHealth() < p.getMaxHealth() && tick % 40 == 0) {
+        if (st.blood >= (st.skillOn("regen_sangue") ? 50 : 70) && p.getHealth() < p.getMaxHealth() && tick % 40 == 0) {
             p.heal(1f);
             if (tick % 200 == 0) { st.blood--; changed = true; }
         }
         if (st.lord) {
             p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 60, 1, true, false));
             p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 0, true, false));
-            p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 0, true, false));
+            p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60,
+                    st.skillOn("pele_lorde") ? 1 : 0, true, false));
             p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 60, 0, true, false));
         }
         if (changed) save(p, st);
@@ -228,27 +264,37 @@ public class LordeMod implements ModInitializer {
             case "bite" -> bite(p, st);
             case "sugar" -> sugar(p, st);
             case "glide" -> {
-                if (st.vampire && st.lord && !p.onGround() && !p.isFallFlying())
+                if (st.vampire && st.lord && st.skillOn("asas_lorde")
+                        && !p.onGround() && !p.isFallFlying())
                     p.startFallFlying();
             }
-            default -> { }
+            default -> {
+                if (action.startsWith("weapon:")) conjure(p, st, action.substring(7));
+                else if (action.startsWith("skill:")) toggleSkill(p, st, action.substring(6));
+            }
         }
     }
 
+    // ---- Transformacao em sequencia (pedido do Davi: nada de seca) ----
+    // Espiral de sangue pe->cabeca envolvendo (casulo/bolha), rotacao
+    // tipo buraco negro sugando, colapso, explosao e o Lorde surge
+    // rugindo pronto pra batalha. Particulas proprias de sangue escuro
+    // coreografadas (nao particula vanilla solta).
+    private static final Map<UUID, Integer> TRANSFORMING = new HashMap<>();
+    private static final DustParticleOptions BLOOD_DARK = new DustParticleOptions(0x6E0A10, 1.6f);
+    private static final DustParticleOptions BLOOD = new DustParticleOptions(0xA3121B, 1.4f);
+    private static final DustParticleOptions BLOOD_BRIGHT = new DustParticleOptions(0xD92632, 1.1f);
+
     static void transform(ServerPlayer p, St st) {
         if (!st.vampire) { msg(p, "§7Você ainda não é vampiro. Use /lorde vampiro"); return; }
+        if (TRANSFORMING.containsKey(p.getUUID())) return;
         if (!st.lord) {
             if (st.blood < 20) { msg(p, "§4Sangue insuficiente pra transformar (precisa 20, tem " + st.blood + ")."); return; }
             st.blood -= 10;
-            st.lord = true;
             save(p, st);
-            applyForm(p, st, true);
-            // Rugido B aprovado: camadas vanilla, sem áudio Mojang embutido.
+            TRANSFORMING.put(p.getUUID(), 0);
             p.level().playSound(null, p.blockPosition(),
-                    SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 1f, 0.82f);
-            p.level().playSound(null, p.blockPosition(),
-                    SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.8f, 0.65f);
-            msg(p, "§4§lLORDE VAMPIRO! §r§7Voo liberado (2x espaço), B plana igual elytra.");
+                    SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 0.8f, 0.5f);
         } else {
             st.lord = false;
             save(p, st);
@@ -257,12 +303,123 @@ public class LordeMod implements ModInitializer {
         }
     }
 
+    private static void tickTransform(ServerPlayer p) {
+        Integer phase = TRANSFORMING.get(p.getUUID());
+        if (phase == null) return;
+        int t = phase + 1;
+        ServerLevel lvl = (ServerLevel) p.level();
+        double cx = p.getX(), cy = p.getY(), cz = p.getZ();
+        if (t <= 30) {
+            // 1) Espiral pe->cabeca: filetes de sangue sobem girando e
+            //    fecham a bolha/casulo em volta do corpo.
+            double h = t / 30.0 * 2.1;
+            for (int i = 0; i < 26; i++) {
+                double a = t * 0.55 + i * (Math.PI * 2 / 26);
+                double y = (i / 26.0) * h;
+                double r = 0.85 - 0.35 * Math.sin(Math.min(1, y / 2.1) * Math.PI);
+                lvl.sendParticles(i % 3 == 0 ? BLOOD_BRIGHT : BLOOD,
+                        cx + Math.cos(a) * r, cy + y, cz + Math.sin(a) * r,
+                        1, 0, 0.03, 0, 0);
+            }
+            if (t % 6 == 0) lvl.sendParticles(BLOOD_DARK, cx, cy + 0.2, cz,
+                    10, 0.6, 0.1, 0.6, 0.01); // poca pingando nos pes
+        } else if (t <= 52) {
+            // 2) Buraco negro: a bolha gira rapido sugando pra dentro,
+            //    encolhendo ate o colapso.
+            double k = (t - 30) / 22.0;
+            double r = 0.95 * (1 - k * 0.75);
+            for (int i = 0; i < 34; i++) {
+                double a = t * 1.15 + i * (Math.PI * 2 / 34);
+                double y = 0.15 + (i % 12) / 12.0 * 1.9 * (1 - k * 0.5);
+                lvl.sendParticles(i % 4 == 0 ? BLOOD_DARK : BLOOD,
+                        cx + Math.cos(a) * r, cy + y, cz + Math.sin(a) * r,
+                        1, -Math.cos(a) * 0.06, 0.01, -Math.sin(a) * 0.06, 0);
+            }
+            if (t == 40) p.level().playSound(null, p.blockPosition(),
+                    SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.7f, 0.5f);
+        } else if (t == 53) {
+            // 3) Colapso -> explosao: o Lorde surge rugindo.
+            TRANSFORMING.remove(p.getUUID());
+            St st = get(p);
+            st.lord = true;
+            if (!st.skillOn("asas_lorde")) {
+                int i = skillIndex("asas_lorde");
+                if (i >= 0) st.skills |= (1 << i); // voo nasce ligado
+            }
+            save(p, st);
+            applyForm(p, st, false);
+            for (int i = 0; i < 130; i++) {
+                double a = i * 2.39996, y = (i % 26) / 26.0 * 2.2;
+                double r = 0.4 + (i % 10) * 0.16;
+                lvl.sendParticles(i % 3 == 0 ? BLOOD_BRIGHT : BLOOD,
+                        cx + Math.cos(a) * r, cy + y, cz + Math.sin(a) * r,
+                        1, Math.cos(a) * 0.22, 0.10, Math.sin(a) * 0.22, 0);
+            }
+            lvl.sendParticles(ParticleTypes.SQUID_INK, cx, cy + 1.1, cz, 26, 0.7, 0.9, 0.7, 0.05);
+            // Rugido B aprovado: camadas vanilla, sem audio Mojang embutido.
+            p.level().playSound(null, p.blockPosition(),
+                    SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 1f, 0.82f);
+            p.level().playSound(null, p.blockPosition(),
+                    SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.8f, 0.65f);
+            msg(p, "§4§lLORDE VAMPIRO! §r§7Voo liberado (2x espaço), B plana igual elytra. X abre status/skills/armas.");
+            return;
+        }
+        TRANSFORMING.put(p.getUUID(), t);
+    }
+
+    /** Conjurar/guardar arma de sangue (rodinha do X). Custa sangue. */
+    static void conjure(ServerPlayer p, St st, String name) {
+        if (!st.vampire) { msg(p, "§7Você ainda não é vampiro. Use /lorde vampiro"); return; }
+        if (name.equals("nenhuma")) {
+            LordeWeapons.removeAll(p);
+            msg(p, "§7Arma de sangue guardada.");
+            return;
+        }
+        var item = LordeWeapons.BY_NAME.get(name);
+        if (item == null) { msg(p, "§7Armas: espada, paxel, maca, arco, nenhuma"); return; }
+        if (name.equals("arco") && !st.skillOn("arco_sangue") && st.classe < 2) {
+            msg(p, "§4Arco de Sangue libera na classe Mestre (skill na tela X).");
+            return;
+        }
+        if (p.getMainHandItem().is(item)) { // apertou de novo: guarda
+            LordeWeapons.removeAll(p);
+            msg(p, "§7" + LordeWeapons.NAME.get(item) + " guardada.");
+            return;
+        }
+        int cost = st.skillOn("arma_viva") ? 3 : 6;
+        if (st.blood < cost) { msg(p, "§4Sangue insuficiente pra conjurar (precisa " + cost + ")."); return; }
+        st.blood -= cost;
+        save(p, st);
+        LordeWeapons.removeAll(p);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(item));
+        ServerLevel lvl = (ServerLevel) p.level();
+        lvl.sendParticles(BLOOD, p.getX(), p.getY() + 1.2, p.getZ(), 22, 0.35, 0.5, 0.35, 0.02);
+        p.level().playSound(null, p.blockPosition(),
+                SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 0.6f, 0.7f);
+        msg(p, "§4" + LordeWeapons.NAME.get(item) + " conjurada! §7(-" + cost + " sangue, " + st.blood + "/100)");
+    }
+
+    static void toggleSkill(ServerPlayer p, St st, String id) {
+        if (!st.vampire) { msg(p, "§7Você ainda não é vampiro. Use /lorde vampiro"); return; }
+        int i = skillIndex(id);
+        if (i < 0) { msg(p, "§7Skill desconhecida: " + id); return; }
+        Skill sk = SKILLS[i];
+        if (st.classe < sk.classeMin()) {
+            msg(p, "§4" + sk.name() + " libera na classe " + CLASSES[sk.classeMin()] + ".");
+            return;
+        }
+        st.skills ^= (1 << i);
+        save(p, st);
+        msg(p, "§4" + sk.name() + ": " + (st.skillOn(id) ? "§aON" : "§7OFF"));
+    }
+
     /** Mordida Furtiva: sem rastros — dano direto sem fonte, alvo não percebe nem fica hostil. */
     static void bite(ServerPlayer p, St st) {
         if (!st.vampire) { msg(p, "§7Você ainda não é vampiro. Use /lorde vampiro"); return; }
         if (!p.isCrouching()) { msg(p, "§7Segure Shift mirando no alvo e aperte F."); return; }
         if (cooldown(p, "bite", 20)) return;
-        LivingEntity target = aimed(p, 4.5);
+        LivingEntity target = aimed(p, 5.0);
         if (target == null) { msg(p, "§7Nenhum alvo na mira."); return; }
         float dmg = 4f;
         target.setHealth(Math.max(0.5f, target.getHealth() - dmg));
@@ -273,10 +430,11 @@ public class LordeMod implements ModInitializer {
                 14, 0.25, 0.25, 0.25, 0.01);
         p.level().playSound(null, p.blockPosition(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.35f, 0.6f);
-        st.blood = clamp(st.blood + 18, 0, 100);
+        int gain = st.skillOn("mordida_profunda") ? 28 : 18;
+        st.blood = clamp(st.blood + gain, 0, 100);
         gainProgress(p, st, 6);
         save(p, st);
-        msg(p, "§4Mordida furtiva! §7+18 de sangue (" + st.blood + "/100), sem rastros.");
+        msg(p, "§4Mordida furtiva! §7+" + gain + " de sangue (" + st.blood + "/100), sem rastros.");
     }
 
     /** Sugar Sangue: dano, suga bastante, alvo percebe e fica hostil. */
@@ -294,11 +452,12 @@ public class LordeMod implements ModInitializer {
             lvl.sendParticles(new DustParticleOptions(0xA3121B, 1.3f),
                     pos.x, pos.y, pos.z, 2, 0.05, 0.05, 0.05, 0);
         }
-        target.hurtServer(lvl, p.damageSources().playerAttack(p), 6f);
-        st.blood = clamp(st.blood + 25, 0, 100);
+        target.hurtServer(lvl, p.damageSources().playerAttack(p), st.skillOn("sugar_forte") ? 10f : 6f);
+        int sgain = st.skillOn("sugar_forte") ? 35 : 25;
+        st.blood = clamp(st.blood + sgain, 0, 100);
         gainProgress(p, st, 8);
         save(p, st);
-        msg(p, "§4Sugar Sangue! §7+25 de sangue (" + st.blood + "/100).");
+        msg(p, "§4Sugar Sangue! §7+" + sgain + " de sangue (" + st.blood + "/100).");
     }
 
     private static void registerCommands() {
@@ -315,7 +474,9 @@ public class LordeMod implements ModInitializer {
                         msg(p, "§7/lorde sugar §f— Sugar Sangue no alvo mirado (tecla G)");
                         msg(p, "§7/lorde sangue set <0-100> §f| §7/lorde classe set <0-4>");
                         msg(p, "§7/lorde cura §f— deixa de ser vampiro (mantém progresso)");
-                        msg(p, "§7Teclas: F mordida, V transformar, G sugar, B planar. Voo: 2x espaço transformado.");
+                        msg(p, "§7/lorde arma <espada|paxel|maca|arco|nenhuma> §f— conjurar arma de sangue");
+                        msg(p, "§7/lorde skills §f— listar skill tree | §7/lorde skill <id> §f— ON/OFF");
+                        msg(p, "§7Teclas: X status/skills/armas, F mordida, V transformar, G sugar, B planar. Voo: 2x espaço transformado.");
                         return 1;
                     }))
                     .then(Commands.literal("status").executes(c -> {
@@ -369,6 +530,31 @@ public class LordeMod implements ModInitializer {
                                 msg(p, "§4Classe: " + CLASSES[st.classe]);
                                 return 1;
                             }))))
+                    .then(Commands.literal("arma")
+                            .then(Commands.argument("nome",
+                                    com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                                ServerPlayer p = c.getSource().getPlayerOrException();
+                                conjure(p, get(p), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "nome"));
+                                return 1;
+                            })))
+                    .then(Commands.literal("skills").executes(c -> {
+                        ServerPlayer p = c.getSource().getPlayerOrException();
+                        St st = get(p);
+                        msg(p, "§4§lSkill tree (tela X) — classe " + CLASSES[st.classe]);
+                        for (Skill sk : SKILLS)
+                            msg(p, "§7[" + sk.branch() + "] §f" + sk.name() + " §7(" + sk.id() + ") "
+                                    + (st.classe < sk.classeMin() ? "§8cadeado " + CLASSES[sk.classeMin()]
+                                       : st.skillOn(sk.id()) ? "§aON" : "§7OFF")
+                                    + " §8— " + sk.desc());
+                        return 1;
+                    }))
+                    .then(Commands.literal("skill")
+                            .then(Commands.argument("id",
+                                    com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                                ServerPlayer p = c.getSource().getPlayerOrException();
+                                toggleSkill(p, get(p), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"));
+                                return 1;
+                            })))
                     .then(Commands.literal("cura").executes(c -> {
                         ServerPlayer p = c.getSource().getPlayerOrException();
                         St st = get(p);

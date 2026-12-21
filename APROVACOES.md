@@ -281,3 +281,19 @@ Davi: animações por enquanto do Minecraft vanilla, depois ele vê se adiciona 
 - Entrou: dados do jogador (vampiro, classe Novato→Adepto→Mestre→Superior→Lorde, sangue 0-100, progresso, forma; fome segue vanilla separada), barra de sangue + classe na HUD, transformação em Lorde (modelo aprovado v013/v012 via GeckoLib, clip de transformação aprovado, rugido B em camadas vanilla, voo criativo + planar B estilo elytra, força/velocidade/resistência/visão noturna, gasta sangue), Mordida Furtiva (Shift+mira mostra ícone aprovado sobre o alvo, F padrão configurável, sem rastros — alvo não percebe nem fica hostil, +18 sangue), Sugar Sangue (G, alcance 12, dano 6, +25 sangue, alvo percebe/hostil, filetes de partículas), sol enfraquece sem dano (Lorde quase resiste), regen com sangue alto, evolução de classe por progresso.
 - Comandos de teste: `/lorde help|status|vampiro|transformar|mordida|sugar|sangue set <0-100>|classe set <0-4>|cura`. Teclas configuráveis: F mordida, V transformar, G sugar, B planar.
 - Código em `mod/` no repo. Funcionário (segundo Muse) pendente. Próximo: Davi testar em jogo e mandar os errinhos.
+
+## 2026-12-21 — Modelo simplificado v004 ✅ aprovado como forma Lorde
+
+Davi viu o modelo complicado em jogo (fabric.1) e pediu um segundo modelo bem mais simplificado, formato Steve um pouco maior, pixel art 128×128, sem firulas. Iteração v001–v004 com ele olhando no Blockbench: textura com profundidade/degradê de pele por região, tecido detalhado no nível do dourado, sem sobrancelha vermelha, olhos melhorados, presas só na skin 2D, orelhas e chifres um pouco mais pontudinhos/triangulares. Veredito: **"Perfeito, esse vai ser um modelo de transformação de Lorde"**. Modelo complicado v013 preservado, não apagado. Arquivos em `modelo-simplificado-v004/` e cópias no PC.
+
+## 2026-12-21 — fabric.2 parcial compilada/validada (NÃO testada em jogo)
+
+Ordem do Davi: modelo simplificado v004 como forma Lorde + skill tree/status no X igual Simbionte + armas de sangue pra testar; reforço: transformação nada seca (casulo/bolha, buraco negro, surge rugindo). Anotado em IDEIAS.md: magia de sangue real (não partícula vanilla simples) pra tratar depois.
+
+- **Jar:** `lorde-vampiro-0.1.0-fabric.2.jar`, 195.133 bytes, SHA256 `285d4299a07cafb4dcf6add3592320e85a893081db978271b4674fdbde2a88d9`, build no PC (JDK 25, Gradle 9.8.2, Loom 1.19.3, Fabric 26.3) BUILD SUCCESSFUL, conteúdo conferido. Cópia na instância `teste`; jogo estava aberto com a fabric.1 travando o arquivo — vigia remove a fabric.1 quando o jogo fechar, antes de reabrir. Minecraft não aberto por Muse.
+- **Modelo simplificado v004** na transformação (41 elementos/10 ossos, textura 128×128, animação surgir rugindo: asas abrem e recolhem pequenas, braços sobem, cabeça balança).
+- **Transformação em sequência (~2,7s):** espiral de sangue escuro pé→cabeça fechando casulo/bolha com poça pingando nos pés → rotação/colapso tipo buraco negro sugando → explosão de sangue e o Lorde surge rugindo (rugido B camadas vanilla), pronto pra batalha. Partículas próprias coreografadas, não vanilla solta.
+- **Tela X** status/skills/armas: classe, barra de sangue, progresso, rodinha 4 armas + 4 magias (Sugar funcional; Explosão/Espinho/Nuvem em produção), skill tree 9 nós Sangue/Armas/Forma-Necro com ON/OFF, cadeado por classe e efeitos reais (mordida/sugar/regen/armas/voo/resistência).
+- **Armas de Sangue conjuráveis** (pixel art v006 + fluido animado): espada, paxel (minera/corta/cava/ara), maça vanilla e arco com flecha infinita; custo de sangue, clicar de novo guarda. Comandos `/lorde arma <espada|paxel|maca|arco|nenhuma>`, `/lorde skills`, `/lorde skill <id>`.
+- **Errinho do F corrigido:** F é a tecla vanilla de trocar de mão e o clique não chegava; agora polling com borda de subida pra todas as teclas do mod. Alcance da mordida 5,0.
+- Funcionário (segundo Muse) pendente. Próximo: Davi fechar/reabrir o jogo, testar e mandar os errinhos.

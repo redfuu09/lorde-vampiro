@@ -3,5 +3,10 @@
   "key.lorde_vampiro.mordida_furtiva": "Mordida Furtiva",
   "key.lorde_vampiro.transformar": "Transformar em Lorde / voltar",
   "key.lorde_vampiro.sugar_sangue": "Sugar Sangue",
-  "key.lorde_vampiro.voo": "Voo do Lorde (planar)"
+  "key.lorde_vampiro.voo": "Voo do Lorde (planar)",
+  "key.lorde_vampiro.menu": "Status / Skills / Armas",
+  "item.lorde_vampiro.blood_sword": "Espada de Sangue",
+  "item.lorde_vampiro.blood_paxel": "Paxel de Sangue",
+  "item.lorde_vampiro.blood_mace": "Maça de Sangue",
+  "item.lorde_vampiro.blood_bow": "Arco de Sangue"
 }

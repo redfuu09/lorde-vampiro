@@ -30,8 +30,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Modelo aprovado do Lorde (v013/v012) via GeckoLib, clip de transformação
- * aprovado tocando uma vez e segurando a pose final; locomoção no espírito
+ * Modelo simplificado v004 aprovado pelo Davi como forma Lorde, via GeckoLib,
+ * animação de surgir rugindo tocando uma vez e segurando a pose final; locomoção no espírito
  * vanilla (balanço de braços/pernas pelo andar) até o Davi pedir animações
  * próprias. Steve fica por baixo — modelo maior cobre; ajuste fino no teste.
  */
@@ -74,7 +74,7 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             pose.scale(-1f, -1f, 1f);
             float inv = 1f / 0.9375f;
             pose.scale(inv, inv, inv);
-            pose.scale(0.8f, 0.8f, 0.8f); // modelo ~40px -> ~2 blocos
+            pose.scale(0.82f, 0.82f, 0.82f); // simplificado v004 ~38.7px, um pouco maior que Steve
         }
         @Override public void addRenderData(Anim animatable, Player player,
                                             GeoRenderState state, float partialTick) {
@@ -116,10 +116,10 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 (info, snapshots) -> {
                     // Balanço vanilla de andar por cima da pose final do clip.
                     if (swing != 0f) {
-                        snapshots.ifPresent("shoulder_left", s -> s.setRotation(s.getRotX() + swing, s.getRotY(), s.getRotZ()));
-                        snapshots.ifPresent("shoulder_right", s -> s.setRotation(s.getRotX() - swing, s.getRotY(), s.getRotZ()));
-                        snapshots.ifPresent("hip_left", s -> s.setRotation(s.getRotX() - swing, s.getRotY(), s.getRotZ()));
-                        snapshots.ifPresent("hip_right", s -> s.setRotation(s.getRotX() + swing, s.getRotY(), s.getRotZ()));
+                        snapshots.ifPresent("arm_left", s -> s.setRotation(s.getRotX() + swing, s.getRotY(), s.getRotZ()));
+                        snapshots.ifPresent("arm_right", s -> s.setRotation(s.getRotX() - swing, s.getRotY(), s.getRotZ()));
+                        snapshots.ifPresent("leg_left", s -> s.setRotation(s.getRotX() - swing, s.getRotY(), s.getRotZ()));
+                        snapshots.ifPresent("leg_right", s -> s.setRotation(s.getRotX() + swing, s.getRotY(), s.getRotZ()));
                     }
                 });
         pose.popPose();
