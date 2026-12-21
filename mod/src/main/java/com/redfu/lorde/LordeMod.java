@@ -14,6 +14,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -51,6 +55,14 @@ import java.util.UUID;
 public class LordeMod implements ModInitializer {
     public static final String MOD_ID = "lorde_vampiro";
     public static final String[] CLASSES = {"Novato", "Adepto", "Mestre", "Superior", "Lorde"};
+
+    // Particulas proprias de sangue (fabric.3): gota do filete, pingo com
+    // gravidade, orbe pulsante na mao e respingo no chao. Texturas e fisica
+    // proprias no cliente (BloodParticle) — nada de particula vanilla.
+    public static final SimpleParticleType BLOOD_DROP = FabricParticleTypes.simple();
+    public static final SimpleParticleType BLOOD_DRIP = FabricParticleTypes.simple();
+    public static final SimpleParticleType BLOOD_ORB = FabricParticleTypes.simple();
+    public static final SimpleParticleType BLOOD_SPLASH = FabricParticleTypes.simple();
     private static final int[] CLASS_PROGRESS = {0, 100, 300, 700, 1500};
 
     /** Estado codificado "v;vampiro;classe;sangue;progresso;transformado". */
@@ -86,12 +98,12 @@ public class LordeMod implements ModInitializer {
     }
 
     static final class St {
-        boolean vampire; int classe; int blood = 50; int progress; boolean lord;
+        boolean vampire; int classe; int blood = 50; int progress; boolean lord; boolean sugar;
         int skills; // bitmask ON/OFF da skill tree
         boolean skillOn(String id) { int i = skillIndex(id); return i >= 0 && (skills & (1 << i)) != 0; }
         String encode() {
-            return "2;" + (vampire ? 1 : 0) + ";" + classe + ";" + blood + ";"
-                    + progress + ";" + (lord ? 1 : 0) + ";" + skills;
+            return "3;" + (vampire ? 1 : 0) + ";" + classe + ";" + blood + ";"
+                    + progress + ";" + (lord ? 1 : 0) + ";" + skills + ";" + (sugar ? 1 : 0);
         }
         static St decode(String s) {
             St st = new St();
@@ -104,6 +116,7 @@ public class LordeMod implements ModInitializer {
                 if (p.length > 4) st.progress = Math.max(0, Integer.parseInt(p[4]));
                 if (p.length > 5) st.lord = "1".equals(p[5]);
                 if (p.length > 6) st.skills = Integer.parseInt(p[6]);
+                if (p.length > 7) st.sugar = "1".equals(p[7]);
             } catch (NumberFormatException ignored) {}
             return st;
         }
@@ -130,6 +143,14 @@ public class LordeMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+                Identifier.fromNamespaceAndPath(MOD_ID, "blood_drop"), BLOOD_DROP);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+                Identifier.fromNamespaceAndPath(MOD_ID, "blood_drip"), BLOOD_DRIP);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+                Identifier.fromNamespaceAndPath(MOD_ID, "blood_orb"), BLOOD_ORB);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+                Identifier.fromNamespaceAndPath(MOD_ID, "blood_splash"), BLOOD_SPLASH);
         PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, ctx) ->
                 ctx.server().execute(() -> action(ctx.player(), payload.action())));
@@ -141,7 +162,7 @@ public class LordeMod implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tick++;
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) tickTransform(p);
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) { tickTransform(p); tickSugar(p); }
             if (tick % 20 != 0) return;
             for (ServerPlayer p : server.getPlayerList().getPlayers()) tickPlayer(p);
         });
@@ -437,27 +458,142 @@ public class LordeMod implements ModInitializer {
         msg(p, "§4Mordida furtiva! §7+" + gain + " de sangue (" + st.blood + "/100), sem rastros.");
     }
 
-    /** Sugar Sangue: dano, suga bastante, alvo percebe e fica hostil. */
+    // ---- Sugar Sangue REAL (fabric.3) ----
+    // Canal de ~2,5s seguindo a previa Blockbench v001 aprovada pelo Davi:
+    // mao esquerda levantada, 3 filetes de sangue em arco do peito do
+    // inimigo ate a mao, gotas viajando, pingos caindo com gravidade,
+    // respingo/poca no chao e orbe de sangue pulsante na mao. Particulas
+    // customizadas proprias (BloodParticle), nao particula vanilla.
+    // Dano e sangue entram aos poucos; alvo percebe e fica hostil.
+    private record SugarChannel(UUID target, int ticksLeft) {}
+    private static final Map<UUID, SugarChannel> SUGARING = new HashMap<>();
+    private static final int SUGAR_TICKS = 50;
+
     static void sugar(ServerPlayer p, St st) {
         if (!st.vampire) { msg(p, "§7Você ainda não é vampiro. Use /lorde vampiro"); return; }
+        if (SUGARING.containsKey(p.getUUID())) return;
         if (cooldown(p, "sugar", 30)) return;
         LivingEntity target = aimed(p, 12);
         if (target == null) { msg(p, "§7Nenhum alvo na mira (alcance 12)."); return; }
-        ServerLevel lvl = (ServerLevel) p.level();
-        Vec3 from = target.position().add(0, target.getBbHeight() * 0.7, 0);
-        Vec3 to = p.position().add(0, 1.3, 0);
-        for (int i = 0; i <= 24; i++) {
-            double t = i / 24.0;
-            Vec3 pos = from.lerp(to, t).add(0, Math.sin(t * Math.PI) * 0.7, 0);
-            lvl.sendParticles(new DustParticleOptions(0xA3121B, 1.3f),
-                    pos.x, pos.y, pos.z, 2, 0.05, 0.05, 0.05, 0);
-        }
-        target.hurtServer(lvl, p.damageSources().playerAttack(p), st.skillOn("sugar_forte") ? 10f : 6f);
-        int sgain = st.skillOn("sugar_forte") ? 35 : 25;
-        st.blood = clamp(st.blood + sgain, 0, 100);
-        gainProgress(p, st, 8);
+        SUGARING.put(p.getUUID(), new SugarChannel(target.getUUID(), SUGAR_TICKS));
+        st.sugar = true;
         save(p, st);
-        msg(p, "§4Sugar Sangue! §7+" + sgain + " de sangue (" + st.blood + "/100).");
+        p.level().playSound(null, p.blockPosition(),
+                SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 0.9f, 0.45f);
+    }
+
+    /** Posicao da mao esquerda levantada (terceira pessoa, previa v001). */
+    private static Vec3 raisedHand(ServerPlayer p, boolean lord) {
+        Vec3 look = p.getLookAngle();
+        Vec3 fwd = new Vec3(look.x, 0, look.z);
+        if (fwd.lengthSqr() < 1.0e-6) fwd = new Vec3(0, 0, 1);
+        fwd = fwd.normalize();
+        Vec3 left = new Vec3(fwd.z, 0, -fwd.x);
+        return p.position().add(0, lord ? 1.78 : 1.62, 0)
+                .add(fwd.scale(0.58)).add(left.scale(0.50));
+    }
+
+    private static void endSugar(ServerPlayer p, boolean finished) {
+        SUGARING.remove(p.getUUID());
+        St st = get(p);
+        if (st.sugar) { st.sugar = false; save(p, st); }
+        if (finished) {
+            gainProgress(p, st, 8);
+            save(p, st);
+            msg(p, "§4Sugar Sangue! §7Sangue: " + st.blood + "/100.");
+        }
+    }
+
+    private static void tickSugar(ServerPlayer p) {
+        SugarChannel ch = SUGARING.get(p.getUUID());
+        if (ch == null) return;
+        ServerLevel lvl = (ServerLevel) p.level();
+        Entity e = lvl.getEntity(ch.target());
+        St st = get(p);
+        if (!st.vampire || !p.isAlive() || !(e instanceof LivingEntity target)
+                || !target.isAlive() || p.distanceToSqr(target) > 14 * 14) {
+            endSugar(p, false);
+            return;
+        }
+        int t = SUGAR_TICKS - ch.ticksLeft(); // 0..49
+        Vec3 hand = raisedHand(p, st.lord);
+        Vec3 chest = target.position().add(0, target.getBbHeight() * 0.68, 0);
+        Vec3 axis = hand.subtract(chest);
+        double dist = Math.max(0.5, axis.length());
+        Vec3 side = new Vec3(-axis.z, 0, axis.x);
+        if (side.lengthSqr() < 1.0e-6) side = new Vec3(1, 0, 0);
+        side = side.normalize();
+
+        // 3 filetes em arco peito -> mao, gotas viajando em direcao a mao.
+        for (int stream = -1; stream <= 1; stream++) {
+            Vec3 from = chest.add(side.scale(stream * 0.22)).add(0, stream == 0 ? 0.12 : -0.05, 0);
+            Vec3 ctrl = from.lerp(hand, 0.5)
+                    .add(0, 0.35 + dist * 0.06, 0)
+                    .add(side.scale(stream * (0.30 + 0.10 * Math.sin(t * 0.35 + stream))));
+            for (int i = 0; i <= 10; i++) {
+                double u = i / 10.0;
+                // Bezier quadratica from -> ctrl -> hand.
+                Vec3 pos = from.scale((1 - u) * (1 - u))
+                        .add(ctrl.scale(2 * (1 - u) * u))
+                        .add(hand.scale(u * u));
+                Vec3 tangent = ctrl.subtract(from).scale(2 * (1 - u))
+                        .add(hand.subtract(ctrl).scale(2 * u)).normalize();
+                Vec3 vel = tangent.scale(0.30);
+                // count=0: offsets viram a velocidade da particula.
+                lvl.sendParticles(BLOOD_DROP, pos.x, pos.y, pos.z, 0,
+                        vel.x, vel.y, vel.z, 1.0);
+            }
+        }
+        // Ferida no peito: gotas saindo do inimigo.
+        if (t % 2 == 0) {
+            Vec3 vel = axis.normalize().scale(0.16).add(0, 0.05, 0);
+            lvl.sendParticles(BLOOD_DROP, chest.x, chest.y, chest.z, 0,
+                    vel.x, vel.y, vel.z, 1.0);
+        }
+        // Orbe de sangue pulsante na mao levantada.
+        if (t % 2 == 0) {
+            double a = t * 0.55;
+            lvl.sendParticles(BLOOD_ORB,
+                    hand.x + Math.cos(a) * 0.07, hand.y + Math.sin(t * 0.4) * 0.05,
+                    hand.z + Math.sin(a) * 0.07, 0, 0, 0.012, 0, 1.0);
+        }
+        // Pingos caindo com gravidade do filete e da mao; respingo no chao.
+        if (t % 3 == 0) {
+            double u = 0.25 + 0.5 * ((t * 37 % 10) / 10.0);
+            Vec3 dripPos = chest.lerp(hand, u).add(0, 0.25, 0);
+            lvl.sendParticles(BLOOD_DRIP, dripPos.x, dripPos.y, dripPos.z, 0,
+                    0, -0.02, 0, 1.0);
+            lvl.sendParticles(BLOOD_DRIP, hand.x, hand.y - 0.18, hand.z, 0,
+                    0, -0.03, 0, 1.0);
+        }
+        if (t % 6 == 0) {
+            lvl.sendParticles(BLOOD_SPLASH, target.getX(), target.getY() + 0.06,
+                    target.getZ(), 0, 0, 0, 0, 1.0);
+            lvl.sendParticles(BLOOD_SPLASH, p.getX(), p.getY() + 0.06,
+                    p.getZ(), 0, 0, 0, 0, 1.0);
+        }
+        if (t % 10 == 0) {
+            p.level().playSound(null, p.blockPosition(),
+                    SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 0.55f, 0.5f + t * 0.004f);
+        }
+        // Dano + sangue aos poucos (total igual ao da fabric.2).
+        if (t > 0 && t % 10 == 0) {
+            boolean forte = st.skillOn("sugar_forte");
+            target.hurtServer(lvl, p.damageSources().playerAttack(p), forte ? 2.0f : 1.2f);
+            st.blood = clamp(st.blood + (forte ? 7 : 5), 0, 100);
+            save(p, st);
+            if (!target.isAlive()) { endSugar(p, true); return; }
+        }
+        if (ch.ticksLeft() <= 1) {
+            // Ultima parcela pra fechar o total 25/35.
+            boolean forte = st.skillOn("sugar_forte");
+            target.hurtServer(lvl, p.damageSources().playerAttack(p), forte ? 2.0f : 1.2f);
+            st.blood = clamp(st.blood + (forte ? 7 : 5), 0, 100);
+            save(p, st);
+            endSugar(p, true);
+            return;
+        }
+        SUGARING.put(p.getUUID(), new SugarChannel(ch.target(), ch.ticksLeft() - 1));
     }
 
     private static void registerCommands() {

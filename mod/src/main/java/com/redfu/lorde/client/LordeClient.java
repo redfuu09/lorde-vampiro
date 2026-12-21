@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -29,7 +30,7 @@ public class LordeClient implements ClientModInitializer {
 
     /** Lê o estado sincronizado do jogador local: [vampiro, classe, sangue, progresso, lorde]. */
     static int[] state(Player p) {
-        int[] out = new int[6];
+        int[] out = new int[7];
         if (p == null) return out;
         String s = p.getAttachedOrElse(LordeMod.STATE, "");
         String[] parts = s.split(";");
@@ -40,12 +41,26 @@ public class LordeClient implements ClientModInitializer {
             if (parts.length > 4) out[3] = Integer.parseInt(parts[4]);
             if (parts.length > 5) out[4] = Integer.parseInt(parts[5]);
             if (parts.length > 6) out[5] = Integer.parseInt(parts[6]);
+            if (parts.length > 7) out[6] = Integer.parseInt(parts[7]);
         } catch (NumberFormatException ignored) {}
         return out;
     }
 
     @Override
     public void onInitializeClient() {
+        // Particulas proprias de sangue (fabric.3).
+        ParticleProviderRegistry.getInstance().register(LordeMod.BLOOD_DROP,
+                sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
+                        new BloodParticle(level, x, y, z, xd, yd, zd, sprites, BloodParticle.Kind.DROP));
+        ParticleProviderRegistry.getInstance().register(LordeMod.BLOOD_DRIP,
+                sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
+                        new BloodParticle(level, x, y, z, xd, yd, zd, sprites, BloodParticle.Kind.DRIP));
+        ParticleProviderRegistry.getInstance().register(LordeMod.BLOOD_ORB,
+                sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
+                        new BloodParticle(level, x, y, z, xd, yd, zd, sprites, BloodParticle.Kind.ORB));
+        ParticleProviderRegistry.getInstance().register(LordeMod.BLOOD_SPLASH,
+                sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
+                        new BloodParticle(level, x, y, z, xd, yd, zd, sprites, BloodParticle.Kind.SPLASH));
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (type == EntityTypes.PLAYER) {
                 @SuppressWarnings("unchecked")

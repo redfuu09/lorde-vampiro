@@ -297,3 +297,12 @@ Ordem do Davi: modelo simplificado v004 como forma Lorde + skill tree/status no 
 - **Armas de Sangue conjuráveis** (pixel art v006 + fluido animado): espada, paxel (minera/corta/cava/ara), maça vanilla e arco com flecha infinita; custo de sangue, clicar de novo guarda. Comandos `/lorde arma <espada|paxel|maca|arco|nenhuma>`, `/lorde skills`, `/lorde skill <id>`.
 - **Errinho do F corrigido:** F é a tecla vanilla de trocar de mão e o clique não chegava; agora polling com borda de subida pra todas as teclas do mod. Alcance da mordida 5,0.
 - Funcionário (segundo Muse) pendente. Próximo: Davi fechar/reabrir o jogo, testar e mandar os errinhos.
+
+## 2026-12-21 — fabric.3 parcial compilada/validada (NÃO testada em jogo)
+
+Davi: prévia boa, mas efeito real no jogo inferior — quer ver o efeito real que aparece no Minecraft. Sugar Sangue refeita seguindo a prévia Blockbench v001 (mão levantada em terceira pessoa, sangue fluido real).
+
+- **Jar:** `lorde-vampiro-0.1.0-fabric.3.jar`, 205.547 bytes, SHA256 `678b34eb6b7733fdf8fe62689e49d0b85bf200056b4bc9b551dffd2731d8ad04`, BUILD SUCCESSFUL no PC (JDK 25/Gradle 9.8.2/Loom 1.19.3/Fabric 26.3), conteúdo conferido (classes + partículas/texturas/animação). Cópia na instância `teste`; jogo estava aberto, vigia remove fabric.1/fabric.2 quando fechar — Davi fecha e reabre pra testar, sem duplicar mod. Minecraft não aberto por Muse.
+- **Partículas customizadas próprias** (`BloodParticle`, texturas pixel art próprias): gota do filete, pingo com gravidade que estica ao cair, orbe pulsante na mão e respingo achatado no chão. Nada de partícula vanilla no Sugar.
+- **Sugar Sangue em canal de ~2,5s (tecla G / `/lorde sugar`):** mão esquerda levantada (animação `sugar_sangue` no modelo simplificado v004, terceira pessoa), 3 filetes de sangue em arco do peito do inimigo até a mão com gotas viajando, ferida no peito, pingos caindo do filete e da mão, respingo/poça nos pés dos dois e orbe de sangue pulsante na mão. Dano e sangue aos poucos (total 6 dano/+25 sangue; Sugar Forte 10/+35), alvo percebe e fica hostil, cancela se sair do alcance ou morrer.
+- Funcionário (segundo Muse) pendente. Próximo: Davi fechar/reabrir, testar o Sugar em terceira pessoa e mandar os errinhos — julgamento do efeito real é dele em jogo.

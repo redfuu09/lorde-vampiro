@@ -41,12 +41,14 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     static final class Anim implements GeoAnimatable {
         private final AnimatableInstanceCache cache = new InstancedAnimatableInstanceCache(this);
-        float age; boolean moving;
+        float age; boolean moving; boolean sugar;
         @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
             controllers.add(new AnimationController<>("main", 3, test -> {
-                PlayState s = test.setAndContinue(
+                // Sugar Sangue: mao esquerda levantada sugando (previa v001).
+                if (sugar) return test.setAndContinue(
+                        RawAnimation.begin().thenLoop("sugar_sangue"));
+                return test.setAndContinue(
                         RawAnimation.begin().thenPlayAndHold("transformacao"));
-                return s;
             }));
         }
         @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
@@ -104,6 +106,7 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         Anim anim = ANIMS.computeIfAbsent(player.getUUID(), u -> new Anim());
         anim.age = state.ageInTicks;
         anim.moving = state.walkAnimationSpeed > 0.05f;
+        anim.sugar = st.length > 6 && st[6] == 1;
         float swing = anim.moving
                 ? (float) Math.sin(state.walkAnimationPos * 0.9f)
                   * Math.min(0.7f, state.walkAnimationSpeed) : 0f;
@@ -115,7 +118,7 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         renderer.performRenderPass(anim, player, pose, collector, camera, light, partialTick,
                 (info, snapshots) -> {
                     // Balanço vanilla de andar por cima da pose final do clip.
-                    if (swing != 0f) {
+                    if (swing != 0f && !anim.sugar) {
                         snapshots.ifPresent("arm_left", s -> s.setRotation(s.getRotX() + swing, s.getRotY(), s.getRotZ()));
                         snapshots.ifPresent("arm_right", s -> s.setRotation(s.getRotX() - swing, s.getRotY(), s.getRotZ()));
                         snapshots.ifPresent("leg_left", s -> s.setRotation(s.getRotX() - swing, s.getRotY(), s.getRotZ()));
