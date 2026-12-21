@@ -11,7 +11,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,7 +31,33 @@ public final class SugarFxRenderer {
     private SugarFxRenderer() {}
 
     private record Channel(int targetId, long startMs) {}
+    private record BoneHand(Vec3 world, long atMs) {}
+    private record VanillaArm(float x, float y, float z, float xRot, float yRot, float zRot, long atMs) {}
     private static final Map<Integer, Channel> ACTIVE = new ConcurrentHashMap<>();
+    private static final Map<Integer, BoneHand> BONE_HAND = new ConcurrentHashMap<>();
+    private static final Map<Integer, VanillaArm> VANILLA_ARM = new ConcurrentHashMap<>();
+
+    public static boolean isActive(int casterId) { return ACTIVE.containsKey(casterId); }
+
+    /**
+     * Ancora REAL da mao direita do Lorde (fabric.8, pergunta do Davi):
+     * chamado pelo PerBoneRender do osso locator "hand_right" (filho de
+     * arm_right no geo). A pose recebida ja e a matriz exata do osso
+     * renderizado; a origem dela e a palma. Nada de offset por yaw
+     * chutado (fabric.5-7: orbe torta fora da mao, correcao repetida).
+     */
+    public static void captureBoneHand(int playerId, PoseStack bonePose) {
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
+        Vector3f rel = bonePose.last().pose().transformPosition(new Vector3f());
+        BONE_HAND.put(playerId, new BoneHand(cam.add(rel.x, rel.y, rel.z), System.currentTimeMillis()));
+    }
+
+    /** Pose real do rightArm vanilla, capturada no setupAnim (humano/1a pessoa). */
+    public static void captureVanillaRightArm(int playerId, ModelPart arm) {
+        VANILLA_ARM.put(playerId, new VanillaArm(arm.x, arm.y, arm.z,
+                arm.xRot, arm.yRot, arm.zRot, System.currentTimeMillis()));
+    }
     private static final long DURATION_MS = 2600;
     private static final Identifier RIBBON = Identifier.fromNamespaceAndPath(
             LordeMod.MOD_ID, "textures/entity/blood_ribbon.png");
@@ -65,6 +93,7 @@ public final class SugarFxRenderer {
             if (fade <= 0.01) continue;
             boolean lord = LordeClient.state(caster)[4] == 1;
             Vec3 hand = raisedHand(caster, lord, partial);
+            if (hand == null) continue; // sem osso capturado: nao chutar posicao
             Vec3 chest = target.getPosition(partial)
                     .add(0, target.getBbHeight() * 0.68, 0);
             // 1a pessoa do proprio jogador: orbe/fitas menores pra nao tampar a tela.
@@ -86,16 +115,43 @@ public final class SugarFxRenderer {
         }
     }
 
-    // Mao DIREITA de acao (espada/picareta), levantada a frente com a
-    // palma pra cima; orbe flutua logo acima dela (ref03). Ancorado no
-    // yaw do corpo pra acompanhar o braco animado, nao o olhar.
+    // Mao DIREITA de acao (espada/picareta). Lorde em 3a pessoa: posicao
+    // capturada da matriz do osso hand_right (PerBoneRender). Humano ou
+    // 1a pessoa (braco vanilla visivel): cinematica direta do rightArm
+    // real -- pivo/rotacoes capturados no setupAnim, centro da mao no
+    // cubo vanilla (local -1,10,0 a partir do pivo), transformacao do
+    // renderer vanilla (escala 0.9375, 16px=1 bloco, y invertido).
+    // Sem captura fresca retorna null e o quadro e pulado: efeito na
+    // mao nunca nasce de offset chutado (trava fabric.8).
     private static Vec3 raisedHand(Player p, boolean lord, float partial) {
+        long now = System.currentTimeMillis();
+        boolean firstPerson = p == Minecraft.getInstance().player
+                && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        if (lord && !firstPerson) {
+            BoneHand bone = BONE_HAND.get(p.getId());
+            return bone != null && now - bone.atMs() < 300 ? bone.world() : null;
+        }
+        VanillaArm arm = VANILLA_ARM.get(p.getId());
+        if (arm == null || now - arm.atMs() > 300) return null;
+        // Mao local no cubo do braco, rotacao ZYX igual ao ModelPart.
+        double x = -1, y = 10, z = 0;
+        double cx = Math.cos(arm.xRot()), sx = Math.sin(arm.xRot());
+        double y1 = y * cx - z * sx, z1 = y * sx + z * cx;
+        double cy = Math.cos(arm.yRot()), sy = Math.sin(arm.yRot());
+        double x2 = x * cy + z1 * sy, z2 = -x * sy + z1 * cy;
+        double cz = Math.cos(arm.zRot()), sz = Math.sin(arm.zRot());
+        double mx = arm.x() + x2 * cz - y1 * sz;
+        double my = arm.y() + x2 * sz + y1 * cz;
+        double mz = arm.z() + z2;
+        double s = 0.9375 / 16.0;
         double yaw = Math.toRadians(p.yBodyRot);
         Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
         Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        return p.getPosition(partial).add(0, lord ? 1.62 : 1.48, 0)
-                .add(fwd.scale(lord ? 0.64 : 0.52))
-                .add(right.scale(lord ? 0.40 : 0.35));
+        // Modelo: +x = esquerda do jogador, +z = costas, y pra baixo.
+        return p.getPosition(partial)
+                .add(right.scale(-s * mx))
+                .add(0, 1.501 - s * my, 0)
+                .add(fwd.scale(-s * mz));
     }
 
     /** Ponto da curva em espiral: eixo peito->orbe + giro ao redor do eixo. */

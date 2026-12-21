@@ -102,3 +102,16 @@ Davi escolheu textura A vórtice líquido. Fabric.7: textura A nas
 fitas/orbe, pingo/respingo PNG removidos, âncora mão direita mais alta
 (1.62/1.48, lateral 0.40/0.35, orbe +0.22), escala 0.45 em 1ª pessoa
 pra não tampar a tela. Parcial, aguardando teste em jogo dele.
+
+## Pergunta do Davi e correção fabric.8 — âncora no osso (2026-12-21)
+Davi perguntou como Muse identifica a mão e pediu menos correções
+repetidas na mesma coisa. Causa honesta: fabric.5–7 ancoravam a orbe
+por offset chutado pelo yaw do corpo (frente/lateral/altura fixos),
+sem ler o osso — por isso ficava torta a cada ajuste. Fabric.8:
+locator vazio `hand_right` filho de `arm_right` no geo (pivô no centro
+da palma, geometria aprovada intocada), captura da matriz exata do
+osso via PerBoneRender em `preApplyRenderLayers` (caminho provado do
+Simbionte); humano/1ª pessoa por cinemática direta do `rightArm`
+vanilla real capturado no setupAnim; sem captura fresca o quadro é
+pulado, nunca offset chutado. Trava gravada em
+`fabric_minecraft_modding` §8: efeito na mão sempre no osso.

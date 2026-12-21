@@ -496,16 +496,6 @@ public class LordeMod implements ModInitializer {
                 SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 0.9f, 0.45f);
     }
 
-    /** Mao DIREITA de acao levantada, palma pra cima (veredito Davi fabric.5). */
-    private static Vec3 raisedHand(ServerPlayer p, boolean lord) {
-        double yaw = Math.toRadians(p.yBodyRot);
-        Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
-        Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        return p.position().add(0, lord ? 1.62 : 1.48, 0)
-                .add(fwd.scale(lord ? 0.64 : 0.52))
-                .add(right.scale(lord ? 0.40 : 0.35));
-    }
-
     private static void broadcastSugarFx(ServerPlayer caster, int targetId, boolean active) {
         var payload = new SugarFxPayload(caster.getId(), targetId, active);
         for (ServerPlayer viewer : ((ServerLevel) caster.level()).players())
@@ -539,13 +529,8 @@ public class LordeMod implements ModInitializer {
             return;
         }
         int t = SUGAR_TICKS - ch.ticksLeft(); // 0..49
-        Vec3 hand = raisedHand(p, st.lord);
-        Vec3 chest = target.position().add(0, target.getBbHeight() * 0.68, 0);
-        Vec3 axis = hand.subtract(chest);
-        double dist = Math.max(0.5, axis.length());
-        Vec3 side = new Vec3(-axis.z, 0, axis.x);
-        if (side.lengthSqr() < 1.0e-6) side = new Vec3(1, 0, 0);
-        side = side.normalize();
+        // Ancora da mao e do cliente, no osso hand_right (fabric.8);
+        // servidor nao estima posicao de mao.
 
         // Fitas/orbe/gotas: geometria no cliente (SugarFxRenderer).
         // Pingo/respingo PNG removidos a pedido do Davi (fabric.7).

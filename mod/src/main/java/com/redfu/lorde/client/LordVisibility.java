@@ -22,6 +22,7 @@ public final class LordVisibility {
             if (entity == mc.player && mc.options.getCameraType().isFirstPerson())
                 lord = false;
         }
+        SugarFxRenderer.captureVanillaRightArm(state.id, model.rightArm);
         model.root().visible = true;
         // setupAnim vanilla nem sempre restaura head/hat: restaurar sempre.
         model.head.visible = !lord;

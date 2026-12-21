@@ -76,7 +76,21 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     private static class Renderer extends GeoObjectRenderer<Anim, Player, GeoRenderState> {
+        private Player currentPlayer;
         Renderer() { super(model()); }
+        // fabric.8: captura da palma real. Registro em preApplyRenderLayers
+        // (caminho provado do Simbionte fabric.39: dentro do BoneUpdater a
+        // tarefa nunca e submetida). A pose da tarefa e a matriz exata do
+        // osso hand_right renderizado, com clip/idle/balanco aplicados.
+        @Override public void preApplyRenderLayers(RenderPassInfo<GeoRenderState> info,
+                                                   SubmitNodeCollector collector) {
+            super.preApplyRenderLayers(info, collector);
+            Player player = currentPlayer;
+            if (player == null || !SugarFxRenderer.isActive(player.getId())) return;
+            info.model().getBone("hand_right").ifPresent(bone ->
+                    info.addPerBoneRender(bone, (pass, handBone, boneCollector) ->
+                            SugarFxRenderer.captureBoneHand(player.getId(), pass.poseStack())));
+        }
         @Override public void adjustRenderPose(RenderPassInfo<GeoRenderState> info) {
             PoseStack pose = info.poseStack();
             pose.translate(0f, 1.501f, 0f);
@@ -119,6 +133,7 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 ? (float) Math.sin(state.walkAnimationPos * 0.9f)
                   * Math.min(0.7f, state.walkAnimationSpeed) : 0f;
         if (renderer == null) renderer = new Renderer();
+        renderer.currentPlayer = player;
         CameraRenderState camera = new CameraRenderState();
         mc.gameRenderer.mainCamera().extractRenderState(camera, mc.getDeltaTracker());
         float partialTick = state.ageInTicks - (float) Math.floor(state.ageInTicks);
