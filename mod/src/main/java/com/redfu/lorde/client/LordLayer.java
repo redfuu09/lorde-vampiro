@@ -33,7 +33,7 @@ import java.util.UUID;
  * Modelo simplificado v004 aprovado pelo Davi como forma Lorde, via GeckoLib,
  * animação de surgir rugindo tocando uma vez e segurando a pose final; locomoção no espírito
  * vanilla (balanço de braços/pernas pelo andar) até o Davi pedir animações
- * próprias. Steve fica por baixo — modelo maior cobre; ajuste fino no teste.
+ * próprias. Steve escondido na forma Lorde (LordVisibility); surgir rugindo uma vez, depois idle.
  */
 public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final Map<UUID, Anim> ANIMS = new HashMap<>();
@@ -42,13 +42,20 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final class Anim implements GeoAnimatable {
         private final AnimatableInstanceCache cache = new InstancedAnimatableInstanceCache(this);
         float age; boolean moving; boolean sugar;
+        float lordSince = -1f; // fabric.4: clip de surgir nao fica travado
         @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
             controllers.add(new AnimationController<>("main", 3, test -> {
                 // Sugar Sangue: mao esquerda levantada sugando (previa v001).
                 if (sugar) return test.setAndContinue(
                         RawAnimation.begin().thenLoop("sugar_sangue"));
+                // Surgir rugindo uma vez (~3,2s) e cair no idle; antes o
+                // thenPlayAndHold segurava a pose de rugido pra sempre
+                // (print do Davi: modelo todo errado fora do corpo).
+                if (lordSince >= 0 && age - lordSince < 64f)
+                    return test.setAndContinue(
+                            RawAnimation.begin().thenPlay("transformacao"));
                 return test.setAndContinue(
-                        RawAnimation.begin().thenPlayAndHold("transformacao"));
+                        RawAnimation.begin().thenLoop("idle"));
             }));
         }
         @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
@@ -105,6 +112,7 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         }
         Anim anim = ANIMS.computeIfAbsent(player.getUUID(), u -> new Anim());
         anim.age = state.ageInTicks;
+        if (anim.lordSince < 0) anim.lordSince = state.ageInTicks;
         anim.moving = state.walkAnimationSpeed > 0.05f;
         anim.sugar = st.length > 6 && st[6] == 1;
         float swing = anim.moving

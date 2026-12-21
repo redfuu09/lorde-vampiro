@@ -39,6 +39,14 @@ import java.util.Map;
 public final class LordeWeapons {
     private LordeWeapons() {}
 
+    /**
+     * fabric.4 (crash do Davi ao atacar, 2026-12-21): forca o <clinit>
+     * (registro dos itens) durante o onInitialize. Sem isto a classe so
+     * carregava no primeiro ataque/conjuracao, com o registro ja
+     * congelado -> "This registry can't create intrusive holders".
+     */
+    public static void init() {}
+
     public static final Item BLOOD_SWORD = register("blood_sword",
             new Item(props("blood_sword").attributes(attrs("blood_sword", 8.0, -2.4))));
     public static final Item BLOOD_PAXEL = register("blood_paxel",

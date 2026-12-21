@@ -143,6 +143,7 @@ public class LordeMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LordeWeapons.init(); // registra armas na fase certa (crash fabric.3)
         Registry.register(BuiltInRegistries.PARTICLE_TYPE,
                 Identifier.fromNamespaceAndPath(MOD_ID, "blood_drop"), BLOOD_DROP);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE,
