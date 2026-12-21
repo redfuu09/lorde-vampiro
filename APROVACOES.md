@@ -274,3 +274,10 @@ Veredito do Davi ao ver o ícone, o ícone animado e a prévia de cena: **"sim"*
 1. Mordida Furtiva v001 aprovada; fechar tecla e alcance com o Davi. Próxima frente visual depois, uma de cada vez — candidatas: necromancia (gárgula/esqueleto), voo com asas abrindo.
 2. Animações do modelo.
 3. Programação por último (aí entram camada emissiva dos olhos, partículas de sangue e regras de jogo).
+
+## 2026-12-21 — Produção do mod começou (ordem do Davi)
+Davi: animações por enquanto do Minecraft vanilla, depois ele vê se adiciona mais; "pode começar a produção do mod agora... mão na massa".
+- **0.1.0-fabric.1 compilada/validada estruturalmente, NÃO testada em jogo por ele (parcial).** Jar `lorde-vampiro-0.1.0-fabric.1.jar` SHA256 `6d1d7ef208e33a461df12be30985f1f0961f7e7292d7aab73dea464b312bb3a5`, instalada na instância `teste` (jogo fechado, Minecraft não aberto por Muse).
+- Entrou: dados do jogador (vampiro, classe Novato→Adepto→Mestre→Superior→Lorde, sangue 0-100, progresso, forma; fome segue vanilla separada), barra de sangue + classe na HUD, transformação em Lorde (modelo aprovado v013/v012 via GeckoLib, clip de transformação aprovado, rugido B em camadas vanilla, voo criativo + planar B estilo elytra, força/velocidade/resistência/visão noturna, gasta sangue), Mordida Furtiva (Shift+mira mostra ícone aprovado sobre o alvo, F padrão configurável, sem rastros — alvo não percebe nem fica hostil, +18 sangue), Sugar Sangue (G, alcance 12, dano 6, +25 sangue, alvo percebe/hostil, filetes de partículas), sol enfraquece sem dano (Lorde quase resiste), regen com sangue alto, evolução de classe por progresso.
+- Comandos de teste: `/lorde help|status|vampiro|transformar|mordida|sugar|sangue set <0-100>|classe set <0-4>|cura`. Teclas configuráveis: F mordida, V transformar, G sugar, B planar.
+- Código em `mod/` no repo. Funcionário (segundo Muse) pendente. Próximo: Davi testar em jogo e mandar os errinhos.
