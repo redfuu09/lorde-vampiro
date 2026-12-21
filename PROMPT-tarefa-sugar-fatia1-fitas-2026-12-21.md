@@ -96,3 +96,9 @@ recalculada na mão direita pelo yaw do corpo (cliente+servidor);
 texturas próprias novas `blood_ribbon.png` 128×32 (veio escuro, brilho
 molhado, borda serrilhada) e `blood_orb_fx.png` 64×64 (redemoinho
 vermelho vivo, núcleo claro), orbe girando, fita mais larga.
+
+## Veredito fabric.6 e correção fabric.7
+Davi escolheu textura A vórtice líquido. Fabric.7: textura A nas
+fitas/orbe, pingo/respingo PNG removidos, âncora mão direita mais alta
+(1.62/1.48, lateral 0.40/0.35, orbe +0.22), escala 0.45 em 1ª pessoa
+pra não tampar a tela. Parcial, aguardando teste em jogo dele.

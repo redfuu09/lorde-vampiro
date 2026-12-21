@@ -67,18 +67,21 @@ public final class SugarFxRenderer {
             Vec3 hand = raisedHand(caster, lord, partial);
             Vec3 chest = target.getPosition(partial)
                     .add(0, target.getBbHeight() * 0.68, 0);
-            Vec3 orbCenter = hand.add(0, 0.30 + 0.04 * Math.sin(age * 5.0), 0);
+            // 1a pessoa do proprio jogador: orbe/fitas menores pra nao tampar a tela.
+            boolean firstPerson = caster == mc.player && mc.options.getCameraType().isFirstPerson();
+            double fxScale = firstPerson ? 0.45 : 1.0;
+            Vec3 orbCenter = hand.add(0, 0.22 + 0.03 * Math.sin(age * 5.0), 0);
             collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(RIBBON),
                     (poseEntry, consumer) -> {
                         for (int r = 0; r < RIBBONS; r++)
-                            ribbon(poseEntry, consumer, chest, orbCenter, cam, age, r, fade);
+                            ribbon(poseEntry, consumer, chest, orbCenter, cam, age, r, fade, fxScale);
                     });
             collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(ORB),
                     (poseEntry, consumer) -> {
-                        orb(poseEntry, consumer, orbCenter, cam, 0.19 + 0.025 * Math.sin(age * 7.0), fade, age * 1.8);
-                        orb(poseEntry, consumer, orbCenter, cam, 0.10 + 0.015 * Math.sin(age * 9.0 + 1.0), fade, -age * 2.6);
+                        orb(poseEntry, consumer, orbCenter, cam, (0.19 + 0.025 * Math.sin(age * 7.0)) * fxScale, fade, age * 1.8);
+                        orb(poseEntry, consumer, orbCenter, cam, (0.10 + 0.015 * Math.sin(age * 9.0 + 1.0)) * fxScale, fade, -age * 2.6);
                         for (int r = 0; r < RIBBONS; r++)
-                            drops(poseEntry, consumer, chest, orbCenter, cam, age, r, fade);
+                            drops(poseEntry, consumer, chest, orbCenter, cam, age, r, fade, fxScale);
                     });
         }
     }
@@ -90,9 +93,9 @@ public final class SugarFxRenderer {
         double yaw = Math.toRadians(p.yBodyRot);
         Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
         Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        return p.getPosition(partial).add(0, lord ? 1.46 : 1.34, 0)
+        return p.getPosition(partial).add(0, lord ? 1.62 : 1.48, 0)
                 .add(fwd.scale(lord ? 0.64 : 0.52))
-                .add(right.scale(lord ? 0.44 : 0.38));
+                .add(right.scale(lord ? 0.40 : 0.35));
     }
 
     /** Ponto da curva em espiral: eixo peito->orbe + giro ao redor do eixo. */
@@ -110,7 +113,7 @@ public final class SugarFxRenderer {
     }
 
     private static void ribbon(PoseStack.Pose pose, VertexConsumer consumer,
-                               Vec3 from, Vec3 to, Vec3 cam, double age, int ribbon, double fade) {
+                               Vec3 from, Vec3 to, Vec3 cam, double age, int ribbon, double fade, double fxScale) {
         Vec3 prev = null, prevSide = null;
         double prevU = 0;
         for (int i = 0; i <= SEGMENTS; i++) {
@@ -122,7 +125,7 @@ public final class SugarFxRenderer {
             Vec3 side = tangent.cross(toCam);
             if (side.lengthSqr() < 1.0e-8) side = new Vec3(0, 1, 0);
             side = side.normalize();
-            double width = 0.085 * Math.sin(Math.PI * Math.min(1, 0.08 + u * 0.92))
+            double width = 0.085 * fxScale * Math.sin(Math.PI * Math.min(1, 0.08 + u * 0.92))
                     * (0.75 + 0.25 * Math.sin(age * 9 + ribbon + u * 12));
             Vec3 cur = p.subtract(cam);
             Vec3 curSide = side.scale(width);
@@ -137,11 +140,11 @@ public final class SugarFxRenderer {
     }
 
     private static void drops(PoseStack.Pose pose, VertexConsumer consumer,
-                              Vec3 from, Vec3 to, Vec3 cam, double age, int ribbon, double fade) {
+                              Vec3 from, Vec3 to, Vec3 cam, double age, int ribbon, double fade, double fxScale) {
         for (int d = 0; d < 3; d++) {
             double u = (age * 0.55 + d / 3.0 + ribbon * 0.13) % 1.0;
             Vec3 p = curvePoint(from, to, age, ribbon, u).subtract(cam);
-            double s = 0.045 + 0.03 * u;
+            double s = (0.045 + 0.03 * u) * fxScale;
             // Gota billboard: quad virado pra camera (eixos da camera via posicao).
             Vec3 up = new Vec3(0, 1, 0);
             Vec3 right = up.cross(p.normalize());

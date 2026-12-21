@@ -501,9 +501,9 @@ public class LordeMod implements ModInitializer {
         double yaw = Math.toRadians(p.yBodyRot);
         Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
         Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        return p.position().add(0, lord ? 1.46 : 1.34, 0)
+        return p.position().add(0, lord ? 1.62 : 1.48, 0)
                 .add(fwd.scale(lord ? 0.64 : 0.52))
-                .add(right.scale(lord ? 0.44 : 0.38));
+                .add(right.scale(lord ? 0.40 : 0.35));
     }
 
     private static void broadcastSugarFx(ServerPlayer caster, int targetId, boolean active) {
@@ -548,21 +548,7 @@ public class LordeMod implements ModInitializer {
         side = side.normalize();
 
         // Fitas/orbe/gotas: geometria no cliente (SugarFxRenderer).
-        // Pingos caindo com gravidade do filete e da mao; respingo no chao.
-        if (t % 3 == 0) {
-            double u = 0.25 + 0.5 * ((t * 37 % 10) / 10.0);
-            Vec3 dripPos = chest.lerp(hand, u).add(0, 0.25, 0);
-            lvl.sendParticles(BLOOD_DRIP, dripPos.x, dripPos.y, dripPos.z, 0,
-                    0, -0.02, 0, 1.0);
-            lvl.sendParticles(BLOOD_DRIP, hand.x, hand.y - 0.18, hand.z, 0,
-                    0, -0.03, 0, 1.0);
-        }
-        if (t % 6 == 0) {
-            lvl.sendParticles(BLOOD_SPLASH, target.getX(), target.getY() + 0.06,
-                    target.getZ(), 0, 0, 0, 0, 1.0);
-            lvl.sendParticles(BLOOD_SPLASH, p.getX(), p.getY() + 0.06,
-                    p.getZ(), 0, 0, 0, 0, 1.0);
-        }
+        // Pingo/respingo PNG removidos a pedido do Davi (fabric.7).
         if (t % 10 == 0) {
             p.level().playSound(null, p.blockPosition(),
                     SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 0.55f, 0.5f + t * 0.004f);
