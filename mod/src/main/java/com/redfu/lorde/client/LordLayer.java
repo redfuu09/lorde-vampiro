@@ -45,7 +45,7 @@ public class LordLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         float lordSince = -1f; // fabric.4: clip de surgir nao fica travado
         @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
             controllers.add(new AnimationController<>("main", 3, test -> {
-                // Sugar Sangue: mao esquerda levantada sugando (previa v001).
+                // Sugar Sangue: mao DIREITA de acao levantada, palma pra cima (ref03).
                 if (sugar) return test.setAndContinue(
                         RawAnimation.begin().thenLoop("sugar_sangue"));
                 // Surgir rugindo uma vez (~3,2s) e cair no idle; antes o

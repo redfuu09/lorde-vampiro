@@ -84,3 +84,15 @@ combinado com jogo fechado; imagens de referência nunca viram textura.
 - [ ] FPS medido/declarado no Ally durante o canal
 - [ ] Estado nomeado: compilado/validado/testado em jogo/aprovado, sem
       inflar; funcionário pendente declarado se não validar
+
+## Veredito do Davi no vídeo da fabric.5 (2026-12-21) e correção fabric.6
+Efeito bom e funcionando, mas: (1) não parece sangue/esfera — precisa
+textura específica; (2) orbe não está na mão; (3) animação de mão para
+trás esquisita; (4) usa mão esquerda — ação é sempre a DIREITA
+(espada/picareta). Correção: animação `sugar_sangue` refeita com
+`arm_right` levantado à frente (sinal X negativo no jogo; positivo
+jogava pra trás), palma pra cima, esquerdo relaxado; âncora da orbe
+recalculada na mão direita pelo yaw do corpo (cliente+servidor);
+texturas próprias novas `blood_ribbon.png` 128×32 (veio escuro, brilho
+molhado, borda serrilhada) e `blood_orb_fx.png` 64×64 (redemoinho
+vermelho vivo, núcleo claro), orbe girando, fita mais larga.

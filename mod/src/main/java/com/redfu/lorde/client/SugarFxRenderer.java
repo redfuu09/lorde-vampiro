@@ -67,7 +67,7 @@ public final class SugarFxRenderer {
             Vec3 hand = raisedHand(caster, lord, partial);
             Vec3 chest = target.getPosition(partial)
                     .add(0, target.getBbHeight() * 0.68, 0);
-            Vec3 orbCenter = hand.add(0, 0.22 + 0.04 * Math.sin(age * 5.0), 0);
+            Vec3 orbCenter = hand.add(0, 0.30 + 0.04 * Math.sin(age * 5.0), 0);
             collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(RIBBON),
                     (poseEntry, consumer) -> {
                         for (int r = 0; r < RIBBONS; r++)
@@ -75,22 +75,24 @@ public final class SugarFxRenderer {
                     });
             collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(ORB),
                     (poseEntry, consumer) -> {
-                        orb(poseEntry, consumer, orbCenter, cam, 0.17 + 0.025 * Math.sin(age * 7.0), fade);
-                        orb(poseEntry, consumer, orbCenter, cam, 0.09 + 0.015 * Math.sin(age * 9.0 + 1.0), fade);
+                        orb(poseEntry, consumer, orbCenter, cam, 0.19 + 0.025 * Math.sin(age * 7.0), fade, age * 1.8);
+                        orb(poseEntry, consumer, orbCenter, cam, 0.10 + 0.015 * Math.sin(age * 9.0 + 1.0), fade, -age * 2.6);
                         for (int r = 0; r < RIBBONS; r++)
                             drops(poseEntry, consumer, chest, orbCenter, cam, age, r, fade);
                     });
         }
     }
 
+    // Mao DIREITA de acao (espada/picareta), levantada a frente com a
+    // palma pra cima; orbe flutua logo acima dela (ref03). Ancorado no
+    // yaw do corpo pra acompanhar o braco animado, nao o olhar.
     private static Vec3 raisedHand(Player p, boolean lord, float partial) {
-        Vec3 look = p.getLookAngle();
-        Vec3 fwd = new Vec3(look.x, 0, look.z);
-        if (fwd.lengthSqr() < 1.0e-6) fwd = new Vec3(0, 0, 1);
-        fwd = fwd.normalize();
-        Vec3 left = new Vec3(fwd.z, 0, -fwd.x);
-        return p.getPosition(partial).add(0, lord ? 1.78 : 1.62, 0)
-                .add(fwd.scale(0.58)).add(left.scale(0.50));
+        double yaw = Math.toRadians(p.yBodyRot);
+        Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+        return p.getPosition(partial).add(0, lord ? 1.46 : 1.34, 0)
+                .add(fwd.scale(lord ? 0.64 : 0.52))
+                .add(right.scale(lord ? 0.44 : 0.38));
     }
 
     /** Ponto da curva em espiral: eixo peito->orbe + giro ao redor do eixo. */
@@ -120,7 +122,7 @@ public final class SugarFxRenderer {
             Vec3 side = tangent.cross(toCam);
             if (side.lengthSqr() < 1.0e-8) side = new Vec3(0, 1, 0);
             side = side.normalize();
-            double width = 0.055 * Math.sin(Math.PI * Math.min(1, 0.08 + u * 0.92))
+            double width = 0.085 * Math.sin(Math.PI * Math.min(1, 0.08 + u * 0.92))
                     * (0.75 + 0.25 * Math.sin(age * 9 + ribbon + u * 12));
             Vec3 cur = p.subtract(cam);
             Vec3 curSide = side.scale(width);
@@ -153,14 +155,14 @@ public final class SugarFxRenderer {
     }
 
     private static void orb(PoseStack.Pose pose, VertexConsumer consumer,
-                            Vec3 center, Vec3 cam, double radius, double fade) {
+                            Vec3 center, Vec3 cam, double radius, double fade, double spin) {
         Vec3 c = center.subtract(cam);
         int lat = 10, lon = 14;
         int alpha = (int) (245 * fade);
         for (int i = 0; i < lat; i++) {
             double t0 = Math.PI * i / lat, t1 = Math.PI * (i + 1) / lat;
             for (int j = 0; j < lon; j++) {
-                double p0 = Math.PI * 2 * j / lon, p1 = Math.PI * 2 * (j + 1) / lon;
+                double p0 = Math.PI * 2 * j / lon + spin, p1 = Math.PI * 2 * (j + 1) / lon + spin;
                 quadUv(pose, consumer,
                         sphere(c, radius, t0, p0), sphere(c, radius, t0, p1),
                         sphere(c, radius, t1, p1), sphere(c, radius, t1, p0),
@@ -197,7 +199,7 @@ public final class SugarFxRenderer {
     private static void vertex(PoseStack.Pose pose, VertexConsumer consumer,
                                Vec3 p, float u, float v, int alpha) {
         consumer.addVertex(pose, (float) p.x, (float) p.y, (float) p.z)
-                .setColor(255, 235, 235, Math.max(0, Math.min(255, alpha)))
+                .setColor(255, 255, 255, Math.max(0, Math.min(255, alpha)))
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(0xF000F0)

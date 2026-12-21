@@ -473,7 +473,7 @@ public class LordeMod implements ModInitializer {
 
     // ---- Sugar Sangue REAL (fabric.3) ----
     // Canal de ~2,5s seguindo a previa Blockbench v001 aprovada pelo Davi:
-    // mao esquerda levantada, 3 filetes de sangue em arco do peito do
+    // mao direita levantada, 5 fitas de sangue em arco do peito do
     // inimigo ate a mao, gotas viajando, pingos caindo com gravidade,
     // respingo/poca no chao e orbe de sangue pulsante na mao. Particulas
     // customizadas proprias (BloodParticle), nao particula vanilla.
@@ -496,15 +496,14 @@ public class LordeMod implements ModInitializer {
                 SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 0.9f, 0.45f);
     }
 
-    /** Posicao da mao esquerda levantada (terceira pessoa, previa v001). */
+    /** Mao DIREITA de acao levantada, palma pra cima (veredito Davi fabric.5). */
     private static Vec3 raisedHand(ServerPlayer p, boolean lord) {
-        Vec3 look = p.getLookAngle();
-        Vec3 fwd = new Vec3(look.x, 0, look.z);
-        if (fwd.lengthSqr() < 1.0e-6) fwd = new Vec3(0, 0, 1);
-        fwd = fwd.normalize();
-        Vec3 left = new Vec3(fwd.z, 0, -fwd.x);
-        return p.position().add(0, lord ? 1.78 : 1.62, 0)
-                .add(fwd.scale(0.58)).add(left.scale(0.50));
+        double yaw = Math.toRadians(p.yBodyRot);
+        Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+        return p.position().add(0, lord ? 1.46 : 1.34, 0)
+                .add(fwd.scale(lord ? 0.64 : 0.52))
+                .add(right.scale(lord ? 0.44 : 0.38));
     }
 
     private static void broadcastSugarFx(ServerPlayer caster, int targetId, boolean active) {
